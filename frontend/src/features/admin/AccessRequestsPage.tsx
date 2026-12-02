@@ -8,8 +8,18 @@ import {
 } from '../../services/admin';
 import type { AccessRequest, RequestStatus } from '../../types';
 import { Button } from '../../components/ui/Button';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { DataTable, type DataTableColumn } from '../../components/ui/DataTable';
+import { StateMessage } from '../../components/ui/StateMessage';
 
 type AdminFilter = 'TODOS' | RequestStatus;
+type Evaluation = 'approve' | 'reject';
+
+/** Ação esperando a confirmação da pessoa na caixa de diálogo. */
+interface PendingAction {
+  request: AccessRequest;
+  action: Evaluation;
+}
 
 const filters: AdminFilter[] = ['TODOS', 'PENDENTE', 'APROVADO', 'REJEITADO'];
 
@@ -44,7 +54,8 @@ export function AccessRequestsPage() {
   const [selected, setSelected] = useState<AccessRequest | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeAction, setActiveAction] = useState<string | null>(null);
+  const [pending, setPending] = useState<PendingAction | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const loadRequests = useCallback(async () => {
     setLoading(true);
@@ -64,15 +75,14 @@ export function AccessRequestsPage() {
     queueMicrotask(() => void loadRequests());
   }, [loadRequests]);
 
-  async function evaluate(request: AccessRequest, action: 'approve' | 'reject') {
-    const actionLabel = action === 'approve' ? 'aprovar' : 'rejeitar';
-    if (!window.confirm(`Deseja ${actionLabel} a solicitação de ${request.nome}?`)) return;
+  async function confirmEvaluation() {
+    if (!pending) return;
 
-    setActiveAction(request.id);
+    setBusy(true);
     setError(null);
     try {
-      if (action === 'approve') await approveAccessRequest(request.id);
-      else await rejectAccessRequest(request.id);
+      if (pending.action === 'approve') await approveAccessRequest(pending.request.id);
+      else await rejectAccessRequest(pending.request.id);
       await loadRequests();
     } catch (requestError: unknown) {
       setError(getErrorMessage(requestError));
@@ -80,9 +90,51 @@ export function AccessRequestsPage() {
         await loadRequests();
       }
     } finally {
-      setActiveAction(null);
+      setBusy(false);
+      setPending(null);
     }
   }
+
+  const columns: DataTableColumn<AccessRequest>[] = [
+    { id: 'nome', header: 'Nome', render: (request) => request.nome, className: 'font-medium' },
+    { id: 'email', header: 'E-mail', render: (request) => request.email },
+    { id: 'status', header: 'Status', render: (request) => statusLabel(request.status) },
+    { id: 'criadoEm', header: 'Criada em', render: (request) => formatDate(request.criadoEm) },
+    {
+      id: 'acoes',
+      header: 'Ações',
+      render: (request) => (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            className="px-3 py-2 text-xs"
+            variant="ghost"
+            onClick={() => setSelected(request)}
+          >
+            Visualizar
+          </Button>
+          {request.status === 'PENDENTE' ? (
+            <>
+              <Button
+                className="px-3 py-2 text-xs"
+                onClick={() => setPending({ request, action: 'approve' })}
+              >
+                Aprovar
+              </Button>
+              <Button
+                className="px-3 py-2 text-xs"
+                variant="secondary"
+                onClick={() => setPending({ request, action: 'reject' })}
+              >
+                Rejeitar
+              </Button>
+            </>
+          ) : null}
+        </div>
+      ),
+    },
+  ];
+
+  const isApprove = pending?.action === 'approve';
 
   return (
     <>
@@ -109,83 +161,33 @@ export function AccessRequestsPage() {
         </div>
 
         {error ? (
-          <div
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-900"
-            role="alert"
-          >
-            <p>{error}</p>
-            <Button className="mt-3 px-3 py-2 text-sm" onClick={() => void loadRequests()}>
-              Tentar novamente
-            </Button>
+          <div className="mb-4">
+            <StateMessage variant="error" message={error} onRetry={() => void loadRequests()} />
           </div>
         ) : null}
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          {loading ? (
-            <div className="p-8 text-center text-slate-600" role="status">
-              Carregando solicitações...
-            </div>
-          ) : requests.length === 0 ? (
-            <div className="p-8 text-center text-slate-600" role="status">
-              Nenhuma solicitação encontrada.
-            </div>
-          ) : (
-            <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="bg-slate-100 text-slate-700">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Nome</th>
-                  <th className="px-4 py-3 font-semibold">E-mail</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold">Criada em</th>
-                  <th className="px-4 py-3 font-semibold">Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {requests.map((request) => (
-                  <tr key={request.id}>
-                    <td className="px-4 py-3 font-medium">{request.nome}</td>
-                    <td className="px-4 py-3">{request.email}</td>
-                    <td className="px-4 py-3">{statusLabel(request.status)}</td>
-                    <td className="px-4 py-3">{formatDate(request.criadoEm)}</td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          className="px-3 py-2 text-xs"
-                          variant="ghost"
-                          onClick={() => setSelected(request)}
-                        >
-                          Visualizar
-                        </Button>
-                        {request.status === 'PENDENTE' ? (
-                          <>
-                            <Button
-                              className="px-3 py-2 text-xs"
-                              disabled={activeAction === request.id}
-                              onClick={() => void evaluate(request, 'approve')}
-                            >
-                              Aprovar
-                            </Button>
-                            <Button
-                              className="px-3 py-2 text-xs"
-                              variant="secondary"
-                              disabled={activeAction === request.id}
-                              onClick={() => void evaluate(request, 'reject')}
-                            >
-                              Rejeitar
-                            </Button>
-                          </>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+        <DataTable
+          caption="Solicitações de acesso ao painel"
+          columns={columns}
+          rows={requests}
+          getRowKey={(request) => request.id}
+          loading={loading}
+          loadingMessage="Carregando solicitações..."
+          emptyMessage="Nenhuma solicitação encontrada."
+        />
       </section>
 
       {selected ? <RequestDetails request={selected} onClose={() => setSelected(null)} /> : null}
+
+      <ConfirmDialog
+        open={pending !== null}
+        title={isApprove ? 'Aprovar solicitação' : 'Rejeitar solicitação'}
+        message={`Deseja ${isApprove ? 'aprovar' : 'rejeitar'} a solicitação de ${pending?.request.nome ?? ''}?`}
+        confirmLabel={isApprove ? 'Aprovar' : 'Rejeitar'}
+        busy={busy}
+        onConfirm={() => void confirmEvaluation()}
+        onCancel={() => setPending(null)}
+      />
     </>
   );
 }
@@ -238,7 +240,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dt>
-      <dd className="mt-1 break-words text-sm text-slate-900">{value}</dd>
+      <dd className="mt-1 wrap-break-word text-sm text-slate-900">{value}</dd>
     </div>
   );
 }

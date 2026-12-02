@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -80,39 +80,57 @@ describe('AccessRequestsPage', () => {
     await waitFor(() => expect(listAccessRequests).toHaveBeenLastCalledWith(undefined));
   });
 
-  it('confirma e aprova uma solicitação pendente', async () => {
+  it('confirma na caixa de diálogo e aprova uma solicitação pendente', async () => {
     const user = userEvent.setup();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<AccessRequestsPage />);
 
     await screen.findByText('João Silva');
     await user.click(screen.getByRole('button', { name: 'Aprovar' }));
 
+    const dialog = screen.getByRole('alertdialog', { name: 'Aprovar solicitação' });
+    expect(dialog).toHaveAccessibleDescription('Deseja aprovar a solicitação de João Silva?');
+    await user.click(within(dialog).getByRole('button', { name: 'Aprovar' }));
+
     await waitFor(() => expect(approveAccessRequest).toHaveBeenCalledWith('request-1'));
-    expect(window.confirm).toHaveBeenCalledWith('Deseja aprovar a solicitação de João Silva?');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
 
-  it('confirma e rejeita uma solicitação pendente', async () => {
+  it('confirma na caixa de diálogo e rejeita uma solicitação pendente', async () => {
     const user = userEvent.setup();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     render(<AccessRequestsPage />);
 
     await screen.findByText('João Silva');
     await user.click(screen.getByRole('button', { name: 'Rejeitar' }));
 
+    const dialog = screen.getByRole('alertdialog', { name: 'Rejeitar solicitação' });
+    expect(dialog).toHaveAccessibleDescription('Deseja rejeitar a solicitação de João Silva?');
+    await user.click(within(dialog).getByRole('button', { name: 'Rejeitar' }));
+
     await waitFor(() => expect(rejectAccessRequest).toHaveBeenCalledWith('request-1'));
-    expect(window.confirm).toHaveBeenCalledWith('Deseja rejeitar a solicitação de João Silva?');
   });
 
   it('não executa a ação quando a confirmação é cancelada', async () => {
     const user = userEvent.setup();
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<AccessRequestsPage />);
 
     await screen.findByText('João Silva');
     await user.click(screen.getByRole('button', { name: 'Aprovar' }));
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
 
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(approveAccessRequest).not.toHaveBeenCalled();
     expect(rejectAccessRequest).not.toHaveBeenCalled();
+  });
+
+  it('mostra o erro e permite tentar carregar de novo', async () => {
+    const user = userEvent.setup();
+    vi.mocked(listAccessRequests).mockRejectedValueOnce(new Error('Servidor indisponível.'));
+    render(<AccessRequestsPage />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Servidor indisponível.');
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+
+    expect(await screen.findByText('João Silva')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
