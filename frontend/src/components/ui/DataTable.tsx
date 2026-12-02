@@ -42,7 +42,7 @@ export function DataTable<T>({
       ) : rows.length === 0 ? (
         <StateMessage variant="empty" message={emptyMessage} />
       ) : (
-        <table className="w-full min-w-[720px] text-left text-sm">
+        <table className="w-full min-w-180 text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-slate-100 text-slate-700">
             <tr>
