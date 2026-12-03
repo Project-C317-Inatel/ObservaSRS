@@ -44,6 +44,18 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # Build e publicação da imagem de migrations
+      - name: Build Migrate Image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          target: migrate
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            brenoit/observasrs-backend:migrate
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
       # Build Frontend Image
       - name: Build Frontend Image
         uses: docker/build-push-action@v6
