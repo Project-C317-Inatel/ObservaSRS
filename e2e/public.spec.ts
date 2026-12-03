@@ -64,7 +64,7 @@ test.describe("navegação pública", () => {
     await expect(
       page.getByRole("heading", { name: "E2E Item PIT Inativo" }),
     ).toHaveCount(0);
-    await page.getByRole("button", { name: "Cultura" }).click();
+    await page.getByRole("button", { name: "Cultura", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "E2E Museu Municipal" }),
     ).toBeVisible();
