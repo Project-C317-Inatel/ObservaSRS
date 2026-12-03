@@ -51,7 +51,10 @@ test.describe("navegação pública", () => {
     await expect(
       page.getByRole("heading", { name: "Indicadores de turismo" }),
     ).toBeVisible();
-    const sectorFilter = page.getByRole("combobox", { name: "Setor", exact: true });
+    const sectorFilter = page.getByRole("combobox", {
+      name: "Setor",
+      exact: true,
+    });
     await sectorFilter.selectOption({ label: "E2E Turismo" });
     await expect(sectorFilter).toHaveValue("E2E Turismo");
     await page.getByRole("button", { name: "Limpar filtros" }).click();
@@ -68,5 +71,34 @@ test.describe("navegação pública", () => {
     await expect(
       page.getByRole("heading", { name: "E2E Museu Municipal" }),
     ).toBeVisible();
+  });
+
+  test("exibe estado vazio ao filtrar uma categoria PIT sem itens", async ({
+    page,
+  }) => {
+    await page.goto("/inventario");
+    await page
+      .getByRole("button", { name: "Arte / Cultura", exact: true })
+      .click();
+    await expect(page.getByRole("status")).toContainText(
+      "Nenhum item cadastrado nesta categoria",
+    );
+  });
+
+  test("abre o menu mobile e redireciona rotas desconhecidas", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu" }).click();
+    const mobileNavigation = page.getByRole("navigation", {
+      name: "Navegação principal (mobile)",
+    });
+    await expect(mobileNavigation).toBeVisible();
+    await mobileNavigation.getByRole("link", { name: "Coleta" }).click();
+    await expect(page).toHaveURL(/\/coleta$/);
+
+    await page.goto("/rota-que-nao-existe");
+    await expect(page).toHaveURL(/\/$/);
   });
 });

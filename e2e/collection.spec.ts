@@ -26,6 +26,22 @@ test.describe("coleta autônoma", () => {
     ).toBeVisible();
   });
 
+  test("valida CNPJ inválido e período futuro", async ({ page }) => {
+    await page.goto("/coleta");
+    await page.getByLabel("Nome do Estabelecimento").fill("E2E Pousada Teste");
+    await page.getByLabel("CNPJ / Cadastur").fill("12345678901234");
+    await page.getByLabel("Período de Referência").fill("2099-12");
+    await page.getByLabel("Nº de Leitos Ocupados").fill("10");
+    await page.getByRole("button", { name: "Enviar" }).click();
+
+    await expect(
+      page.getByText("Informe um CNPJ ou Cadastur válido."),
+    ).toBeVisible();
+    await expect(
+      page.getByText("O período de referência não pode ser futuro."),
+    ).toBeVisible();
+  });
+
   test("envia uma coleta válida para validação da SMCELT", async ({ page }) => {
     await page.goto("/coleta");
     await page.getByLabel("Nome do Estabelecimento").fill("E2E Pousada Teste");
