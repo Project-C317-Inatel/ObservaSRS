@@ -1,28 +1,71 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from "@playwright/test";
 
-test.describe('navegação pública', () => {
-  test('carrega a home com dados da aplicação', async ({ page }) => {
+test.describe("navegação pública", () => {
+  test("carrega a home com dados da aplicação", async ({ page }) => {
     const registros = page.waitForResponse(
-      (response) => response.url().includes('/registros-indicadores') && response.status() === 200,
+      (response) =>
+        response.url().includes("/registros-indicadores") &&
+        response.status() === 200,
     );
 
-    await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Observa SRS' })).toBeVisible();
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Observa SRS" }),
+    ).toBeVisible();
     await registros;
   });
 
-  test('navega pelas páginas públicas principais', async ({ page }) => {
-    await page.goto('/indicadores');
-    await expect(page.getByRole('heading', { name: 'Indicadores de turismo' })).toBeVisible();
-
-    await page.goto('/inventario');
+  test("navega pelas páginas públicas principais", async ({ page }) => {
+    await page.goto("/indicadores");
     await expect(
-      page.getByRole('heading', { name: 'PIT — Plano de Inventário Turístico' }),
+      page.getByRole("heading", { name: "Indicadores de turismo" }),
     ).toBeVisible();
 
-    await page.goto('/coleta');
+    await page.goto("/inventario");
     await expect(
-      page.getByRole('heading', { name: 'Informe os dados do seu estabelecimento' }),
+      page.getByRole("heading", {
+        name: "PIT — Plano de Inventário Turístico",
+      }),
+    ).toBeVisible();
+
+    await page.goto("/coleta");
+    await expect(
+      page.getByRole("heading", {
+        name: "Informe os dados do seu estabelecimento",
+      }),
+    ).toBeVisible();
+
+    await page.goto("/cadastur");
+    await expect(
+      page.getByRole("heading", { name: "Cadastur & FNRH Digital" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Acessar Cadastur/ }),
+    ).toHaveAttribute("href", "https://cadastur.turismo.gov.br");
+  });
+
+  test("aplica filtros de Indicadores e PIT sobre dados reais", async ({
+    page,
+  }) => {
+    await page.goto("/indicadores");
+    await expect(
+      page.getByRole("heading", { name: "Indicadores de turismo" }),
+    ).toBeVisible();
+    await page.getByLabel("Setor").selectOption({ label: "E2E Turismo" });
+    await expect(page.getByLabel("Setor")).toHaveValue("E2E Turismo");
+    await page.getByRole("button", { name: "Limpar filtros" }).click();
+    await expect(page.getByLabel("Setor")).toHaveValue("");
+
+    await page.goto("/inventario");
+    await expect(
+      page.getByRole("heading", { name: "E2E Museu Municipal" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "E2E Item PIT Inativo" }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Cultura" }).click();
+    await expect(
+      page.getByRole("heading", { name: "E2E Museu Municipal" }),
     ).toBeVisible();
   });
 });
