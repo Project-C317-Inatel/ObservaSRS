@@ -80,9 +80,9 @@ test.describe("navegação pública", () => {
     await page
       .getByRole("button", { name: "Arte / Cultura", exact: true })
       .click();
-    await expect(page.getByRole("status")).toContainText(
-      "Nenhum item cadastrado nesta categoria",
-    );
+    await expect(
+      page.getByText("Nenhum item cadastrado nesta categoria", { exact: true }),
+    ).toBeVisible();
   });
 
   test("abre o menu mobile e redireciona rotas desconhecidas", async ({
