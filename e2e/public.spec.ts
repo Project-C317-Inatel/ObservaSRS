@@ -101,7 +101,7 @@ test.describe("navegação pública", () => {
       .getByRole("button", { name: "Arte / Cultura", exact: true })
       .click();
     await expect(
-      page.getByText("Nenhum item cadastrado nesta categoria", { exact: true }),
+      page.getByText("Nenhum item cadastrado nesta categoria.", { exact: true }),
     ).toBeVisible();
   });
 
