@@ -1,0 +1,16 @@
+services:
+  postgres-e2e:
+    image: postgres:16
+    container_name: observasrs-postgres-e2e
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: observasrs_e2e
+    ports:
+      - "5434:5432"
+    volumes:
+      - observasrs_postgres_e2e_data:/var/lib/postgresql/data
+
+volumes:
+  observasrs_postgres_e2e_data:

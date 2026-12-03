@@ -24,7 +24,7 @@ export default defineConfig({
         CORS_ORIGIN: "http://localhost:5173",
         DATABASE_URL:
           process.env.DATABASE_URL ??
-          "postgresql://postgres:postgres@127.0.0.1:5433/observasrs",
+          "postgresql://postgres:postgres@127.0.0.1:5434/observasrs_e2e",
         JWT_SECRET:
           process.env.JWT_SECRET ??
           "chave-exclusiva-do-ambiente-e2e-com-mais-de-32-caracteres",
