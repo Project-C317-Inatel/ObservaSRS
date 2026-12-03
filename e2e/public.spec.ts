@@ -51,10 +51,11 @@ test.describe("navegação pública", () => {
     await expect(
       page.getByRole("heading", { name: "Indicadores de turismo" }),
     ).toBeVisible();
-    await page.getByLabel("Setor").selectOption({ label: "E2E Turismo" });
-    await expect(page.getByLabel("Setor")).toHaveValue("E2E Turismo");
+    const sectorFilter = page.getByRole("combobox", { name: "Setor", exact: true });
+    await sectorFilter.selectOption({ label: "E2E Turismo" });
+    await expect(sectorFilter).toHaveValue("E2E Turismo");
     await page.getByRole("button", { name: "Limpar filtros" }).click();
-    await expect(page.getByLabel("Setor")).toHaveValue("");
+    await expect(sectorFilter).toHaveValue("");
 
     await page.goto("/inventario");
     await expect(
