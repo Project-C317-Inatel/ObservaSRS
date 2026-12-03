@@ -9,5 +9,7 @@ test('lista relatório publicado e permite baixar o PDF', async ({ page }) => {
   const download = page.waitForEvent('download');
   await page.getByRole('link', { name: 'Baixar PDF' }).click();
   const downloadedFile = await download;
-  expect(downloadedFile.suggestedFilename()).toBe('e2e-relatorio-publicado.pdf');
+  expect(downloadedFile.suggestedFilename()).toBe(
+    'relatorio-00000000-0000-4000-8000-000000000071.pdf',
+  );
 });

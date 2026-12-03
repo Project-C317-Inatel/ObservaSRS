@@ -21,6 +21,8 @@ test.describe('navegação pública', () => {
     ).toBeVisible();
 
     await page.goto('/coleta');
-    await expect(page.getByRole('heading', { name: /coleta/i })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Informe os dados do seu estabelecimento' }),
+    ).toBeVisible();
   });
 });

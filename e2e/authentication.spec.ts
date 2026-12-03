@@ -15,6 +15,7 @@ async function login(page: Page, credentials: typeof admin) {
   await page.getByLabel('E-mail').fill(credentials.email);
   await page.getByLabel('Senha').fill(credentials.senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page).toHaveURL(/\/admin$/);
 }
 
 test.describe('autenticação e autorização', () => {
