@@ -76,6 +76,26 @@ test.describe("navegação pública", () => {
   test("exibe estado vazio ao filtrar uma categoria PIT sem itens", async ({
     page,
   }) => {
+    await page.route("**/itens-pit**", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          itens: [
+            {
+              id: "e2e-pit-estado-vazio",
+              nome: "E2E Item Ativo",
+              categoria: "Cultura",
+              descricao: "Item usado para validar o filtro vazio.",
+              imagemUrl: null,
+              localizacao: "Centro",
+              atualizadoEm: "2026-01-15T12:00:00.000Z",
+            },
+          ],
+          paginacao: { pagina: 1, limite: 100, total: 1, totalPaginas: 1 },
+        }),
+      });
+    });
     await page.goto("/inventario");
     await page
       .getByRole("button", { name: "Arte / Cultura", exact: true })
