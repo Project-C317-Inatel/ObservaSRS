@@ -7,6 +7,7 @@ import { CadasturPage } from './features/cadastur/CadasturPage';
 import { PitPage } from './features/pit/PitPage';
 import { AccessRequestsPage } from './features/admin/AccessRequestsPage';
 import { AdminHomePage } from './features/admin/AdminHomePage';
+import { ColetasPage } from './features/admin/ColetasPage';
 import { ColetaPage } from './pages/ColetaPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
@@ -29,6 +30,7 @@ export default function App() {
       <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'SUPER_ADMIN']} />}>
         <Route path="admin" element={<AdminLayout />}>
           <Route index element={<AdminHomePage />} />
+          <Route path="coletas" element={<ColetasPage />} />
           <Route element={<ProtectedRoute allowedRoles={['SUPER_ADMIN']} />}>
             <Route path="solicitacoes" element={<AccessRequestsPage />} />
           </Route>

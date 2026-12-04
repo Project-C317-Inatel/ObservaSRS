@@ -70,7 +70,10 @@ describe('AdminLayout', () => {
     session.user.papel = 'ADMIN';
     renderLayout();
 
-    expect(within(menu()).getByRole('link', { name: 'Início' })).toBeVisible();
+    expect(within(menu()).getByRole('link', { name: 'Coletas' })).toHaveAttribute(
+      'href',
+      '/admin/coletas',
+    );
     expect(
       within(menu()).queryByRole('link', { name: 'Solicitações de acesso' }),
     ).not.toBeInTheDocument();
