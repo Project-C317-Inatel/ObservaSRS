@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Navigate, Outlet } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from './App';
 import type { UserRole } from './types';
@@ -47,6 +47,16 @@ function clicarNoMenu(nomeDoLink: string) {
 describe('App', () => {
   beforeEach(() => {
     sessao.papel = null;
+    // As páginas públicas buscam dados na API. No teste não há API: a chamada falha na hora
+    // e os hooks usam os dados demonstrativos, sem depender da rede da máquina.
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    // Esconde o aviso "usando dados demonstrativos" que os hooks escrevem nesse caso.
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('mostra a página inicial pública', async () => {
