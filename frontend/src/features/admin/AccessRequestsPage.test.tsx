@@ -8,6 +8,7 @@ import {
   rejectAccessRequest,
 } from '../../services/admin';
 import type { AccessRequest } from '../../types';
+import { ApiRequestError } from '../../services/api';
 import { AccessRequestsPage } from './AccessRequestsPage';
 
 const request: AccessRequest = {
@@ -132,5 +133,25 @@ describe('AccessRequestsPage', () => {
 
     expect(await screen.findByText('João Silva')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('mostra o erro e recarrega a lista quando a solicitação já foi avaliada (409)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(approveAccessRequest).mockRejectedValue(
+      new ApiRequestError(409, {
+        error: 'request_already_evaluated',
+        message: 'Esta solicitação já foi avaliada.',
+      }),
+    );
+    render(<AccessRequestsPage />);
+
+    await screen.findByText('João Silva');
+    await user.click(screen.getByRole('button', { name: 'Aprovar' }));
+    await user.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Aprovar' }),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Esta solicitação já foi avaliada.');
+    expect(listAccessRequests).toHaveBeenCalledTimes(2);
   });
 });
