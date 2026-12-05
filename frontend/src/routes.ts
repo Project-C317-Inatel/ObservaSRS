@@ -38,4 +38,3 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { path: '/admin/coletas', label: 'Coletas' },
   { path: '/admin/solicitacoes', label: 'Solicitações de acesso', roles: ['SUPER_ADMIN'] },
 ];
-
