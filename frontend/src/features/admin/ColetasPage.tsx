@@ -41,7 +41,7 @@ const textosAcao: Record<
     titulo: 'Aprovar coleta',
     botao: 'Aprovar',
     pergunta: 'Deseja aprovar a coleta de',
-    sucesso: 'aprovada. Para aparecer nos indicadores, ela ainda precisa ser publicada.',
+    sucesso: 'aprovada.',
   },
   rejeitar: {
     titulo: 'Rejeitar coleta',
@@ -52,13 +52,13 @@ const textosAcao: Record<
   publicar: {
     titulo: 'Publicar coleta',
     botao: 'Publicar',
-    pergunta: 'Deseja publicar nos indicadores públicos a coleta de',
+    pergunta: 'Deseja publicar a coleta de',
     sucesso: 'publicada.',
   },
   despublicar: {
     titulo: 'Despublicar coleta',
     botao: 'Despublicar',
-    pergunta: 'Deseja tirar dos indicadores públicos a coleta de',
+    pergunta: 'Deseja despublicar a coleta de',
     sucesso: 'despublicada.',
   },
 };
