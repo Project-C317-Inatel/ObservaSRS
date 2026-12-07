@@ -7,14 +7,10 @@ RUN npm ci
 
 COPY . .
 
-ARG VITE_API_URL=http://localhost:3333
+ARG VITE_API_URL=/api
 ENV VITE_API_URL=${VITE_API_URL}
 
 RUN npm run build
-
-FROM nginx:alpine AS runtime
-
-COPY --from=build /app/dist /usr/share/nginx/html
 
 FROM nginx:alpine AS runtime
 
