@@ -1,6 +1,7 @@
 import type { JsonObject } from 'swagger-ui-express';
 
 import { env } from '../config/env.js';
+import { chatPaths, chatSchemas } from './chat.openapi.js';
 import { pitColetasPaths, pitColetasSchemas } from './pit-coletas.openapi.js';
 
 const errorResponse = {
@@ -35,11 +36,14 @@ export const openApiDocument: JsonObject = {
   info: {
     title: 'ObservaSRS API',
     version: '0.1.0',
-    description:
-      'API do Observatorio do Turismo de Santa Rita do Sapucai. Contas da equipe SMCELT, setores, indicadores, fontes de dados e registros por periodo.',
+    description: `API do Observatorio do Turismo de Santa Rita do Sapucai. Contas da equipe SMCELT, setores, indicadores, fontes de dados e registros por periodo. Limite geral de ${env.API_RATE_LIMIT_MAX} requisicoes por minuto por IP, incluindo a documentacao. Excesso retorna 429 com Retry-After; JSON invalido retorna 400 e JSON acima de 1 MB retorna 413. Os limites especificos de cada operacao continuam valendo.`,
   },
   servers: [{ url: '/', description: 'Servidor atual' }],
   tags: [
+    {
+      name: 'Assistente de navegação',
+      description: 'Orientações sobre as páginas e os processos descritos no ObservaSRS.',
+    },
     {
       name: 'Inventario PIT',
       description: 'Cadastro, manutencao e revisao periodica por ADMIN ou SUPER_ADMIN.',
@@ -87,6 +91,7 @@ export const openApiDocument: JsonObject = {
     },
   ],
   paths: {
+    ...chatPaths,
     ...pitColetasPaths,
     '/admin/relatorios': {
       post: {
@@ -1429,6 +1434,7 @@ export const openApiDocument: JsonObject = {
       },
     },
     schemas: {
+      ...chatSchemas,
       ...pitColetasSchemas,
       RelatorioEntrada: {
         type: 'object',
