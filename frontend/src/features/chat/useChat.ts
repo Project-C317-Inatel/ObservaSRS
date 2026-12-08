@@ -1,8 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 
-import { ApiRequestError, NetworkError } from '../../services/api';
 import { enviarMensagemChat } from '../../services/chat';
-import { isMockMode, shouldUseFallback } from '../../services/fallback';
+import { isMockMode } from '../../services/fallback';
 import type { ChatAuthor } from '../../types';
 import { HISTORY_LIMIT, simulatedReply } from './content';
 
@@ -12,13 +11,6 @@ export interface ChatMessage {
   texto: string;
   /** true quando a mensagem é um aviso de erro, e não uma resposta da IA. */
   erro?: boolean;
-}
-
-/** A rota ainda não existe (404) ou o backend está desligado: em desenvolvimento, simula a resposta. */
-function backendSemChat(error: unknown) {
-  return (
-    error instanceof NetworkError || (error instanceof ApiRequestError && error.status === 404)
-  );
 }
 
 export function useChat() {
@@ -53,15 +45,11 @@ export function useChat() {
         const { resposta } = await enviarMensagemChat({ mensagem, historico });
         add('assistente', resposta);
       } catch (error: unknown) {
-        if (shouldUseFallback() && backendSemChat(error)) {
-          add('assistente', simulatedReply(mensagem));
-        } else {
-          add(
-            'assistente',
-            error instanceof Error ? error.message : 'Não foi possível responder agora.',
-            true,
-          );
-        }
+        add(
+          'assistente',
+          error instanceof Error ? error.message : 'Não foi possível responder agora.',
+          true,
+        );
       } finally {
         setSending(false);
       }
