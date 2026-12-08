@@ -6,14 +6,14 @@ import { COMPANIES_BY_SECTOR, totalCompanies } from './data';
 
 describe('Gráfico de empresas por setor', () => {
   it('mostra o título e o total de empresas', () => {
-    render(<CompaniesBySectorChart />);
+    render(<CompaniesBySectorChart data={COMPANIES_BY_SECTOR} />);
 
     expect(screen.getByRole('heading', { name: 'Empresas por setor' })).toBeInTheDocument();
-    expect(screen.getByText('236 empresas com Cadastur ativo.')).toBeInTheDocument();
+    expect(screen.getByText('236 empresas registradas nos dados publicados.')).toBeInTheDocument();
   });
 
   it('descreve os dados de cada setor para leitores de tela', () => {
-    render(<CompaniesBySectorChart />);
+    render(<CompaniesBySectorChart data={COMPANIES_BY_SECTOR} />);
 
     const grafico = screen.getByRole('img', { name: /Gráfico de empresas por setor/ });
     expect(grafico).toHaveAccessibleName(expect.stringContaining('Alimentação: 72'));
@@ -23,7 +23,7 @@ describe('Gráfico de empresas por setor', () => {
   it('mostra mensagem quando não há dados', () => {
     render(<CompaniesBySectorChart data={[]} />);
 
-    expect(screen.getByText('Nenhuma empresa cadastrada.')).toBeInTheDocument();
+    expect(screen.getByText('Nenhum dado publicado de empresas por setor.')).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
