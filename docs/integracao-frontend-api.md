@@ -19,13 +19,14 @@ VITE_USE_MOCKS=false
 O cliente envia `credentials: 'include'`, usa a sessao em cookie HttpOnly e aceita JSON
 e FormData. O navegador define o boundary do upload; o cliente nao fixa Content-Type
 ao enviar FormData. ADMIN e SUPER_ADMIN acessam o painel geral; solicitacoes de acesso
-continuam restritas ao SUPER_ADMIN. O painel geral mantem o conteudo inicial disponibilizado
-pelo frontend; os servicos administrativos nao equivalem a formularios completos para cada modulo.
+continuam restritas ao SUPER_ADMIN. O painel possui formularios de setores, indicadores,
+fontes, registros, estabelecimentos, coletas, PIT e relatorios. A gestao das contas aprovadas
+fica na tela de solicitacoes do super administrador.
 
-O modo mock usa os dados demonstrativos quando `VITE_USE_MOCKS=true`. O comportamento
-existente de fallback em desenvolvimento foi preservado: falhas da API podem mostrar
-dados demonstrativos, com aviso no console. Em producao com mocks desligados, falhas
-sao exibidas como erro. Para conferir integracao real, confirme as requisicoes e respostas
+Dados demonstrativos exigem `VITE_USE_MOCKS=true` nas telas que oferecem esse modo.
+Sem essa escolha explicita, falhas da API sao exibidas como erro, inclusive no desenvolvimento.
+Os graficos de series e empresas consultam os registros publicados da API.
+Para conferir integracao real, confirme as requisicoes e respostas
 na aba Network e os registros no banco; a aparencia da tela sozinha nao comprova a integracao.
 
 ## Rotas e formatos utilizados
@@ -69,8 +70,10 @@ Esse mapeamento pertence a apresentacao; nao altera o cadastro nem cria codigos 
 O adaptador utiliza o setor relacionado e a data real do registro. Registros concorrentes
 para a mesma metrica, setor e periodo nao sao somados ou sobrescritos arbitrariamente:
 a adaptacao sinaliza ambiguidade. A fonte deve ser definida ou o valor consolidado cadastrado
-antes de exibir essa serie. As agregacoes visuais de periodos e setores ja existentes
-permanecem em `features/indicators/logic.ts`.
+antes de exibir essa serie. O painel usa `features/indicators/published-series.ts` para selecionar
+um indicador e uma fonte por vez e exibe a tabela dos valores usados no grafico. Ano e mes
+filtram as datas reais. O grafico de empresas usa a mesma fonte e a data mais recente comum
+aos dados exibidos, com validacao de quantidades e duplicidades por setor.
 
 A home nao chama `/indicadores/destaques`, pois essa rota nao existe. O servico deriva
 os destaques dos registros publicos: para cada nome reconhecido, usa o unico valor do

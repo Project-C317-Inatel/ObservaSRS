@@ -1,7 +1,9 @@
 # Chat com IA
 
-O frontend já tem o chat pronto (botão com o mascote no canto da tela, em todas as páginas públicas).
-Falta só a rota do backend que responde com a IA.
+O chat da Capivarinha está integrado à rota pública `POST /chat`. O Gemini identifica
+o objetivo do visitante e o backend retorna uma orientação do catálogo sobre a navegação
+e os processos públicos do ObservaSRS. Frases sociais comuns recebem respostas prontas
+sem chamar o provedor.
 
 ## Contrato da rota
 
@@ -11,35 +13,55 @@ Corpo enviado pelo frontend:
 
 ```json
 {
-  "mensagem": "Quantos leitos a cidade tem?",
+  "mensagem": "Onde vejo os indicadores e filtro o ano?",
   "historico": [
-    { "papel": "usuario", "texto": "Oi" },
-    { "papel": "assistente", "texto": "Oi! Sou o assistente do ObservaSRS..." }
+    { "papel": "usuario", "texto": "Sou novo aqui. Por onde começo?" },
+    {
+      "papel": "assistente",
+      "texto": "Você pode consultar Indicadores e Relatórios."
+    }
   ]
 }
 ```
 
-- `mensagem`: a pergunta nova (até 500 caracteres).
-- `historico`: as últimas 10 mensagens da conversa, da mais antiga para a mais nova.
+- `mensagem`: a pergunta nova, de 1 a 500 caracteres após remover espaços nas extremidades.
+- `historico`: até 10 mensagens da conversa, da mais antiga para a mais nova, com até
+  1.000 caracteres em cada `texto`.
   `papel` é `"usuario"` ou `"assistente"`. Na primeira pergunta vem vazio (`[]`).
 
 Resposta esperada (`200`):
 
 ```json
-{ "resposta": "Santa Rita do Sapucaí tem ..." }
+{
+  "resposta": "No menu, selecione Indicadores e ajuste os filtros disponíveis."
+}
 ```
 
-Em caso de erro, use o mesmo formato das outras rotas (`{ "error": "...", "message": "..." }`):
-o chat mostra a `message` num aviso vermelho.
+O histórico ajuda a identificar o próximo passo, mas não acompanha a tela nem comprova
+que uma ação foi concluída. Sem contexto suficiente, o assistente pergunta onde o
+visitante está. O chat não consulta números do banco, interpreta estatísticas, executa
+ações ou ensina operações administrativas. Esses pedidos e assuntos externos recebem:
 
-## Como testar antes da rota existir
+```json
+{ "resposta": "sinto muito, mas isso está além das minhas capacidades" }
+```
 
-Em desenvolvimento (`npm run dev`), se a rota `/chat` ainda não existir (404) ou o backend estiver
-desligado, o chat mostra uma **resposta simulada**. Com `VITE_USE_MOCKS=true` ele nem chama a API.
-Assim que a rota existir, a resposta de verdade aparece sozinha, sem mudar nada no frontend.
+Erros usam o formato `{ "error": "...", "message": "..." }`; o chat mostra a mensagem
+em um aviso. A integração real exige a chave Gemini apenas no `.env` do backend.
+
+## Simulação e configuração
+
+Respostas simuladas são usadas somente com `VITE_USE_MOCKS=true`. Rota inexistente,
+backend desligado ou indisponibilidade do provedor aparecem como erro, inclusive no
+desenvolvimento. Para usar o Gemini, mantenha essa flag desabilitada.
+
+Veja [configuração, exemplos, limites e verificações](chat-navegacao.md).
 
 ## Onde fica o código
 
+- Backend e catálogo: `backend/src/modules/chat/`
+- Contrato no Swagger: `backend/src/docs/chat.openapi.ts`
+- Links permitidos: `frontend/src/features/chat/ChatResponse.tsx`
 - Tela: `frontend/src/features/chat/ChatWidget.tsx`
 - Lógica (envio, histórico, simulação): `frontend/src/features/chat/useChat.ts`
 - Textos (nome do mascote, saudação, sugestões): `frontend/src/features/chat/content.ts`

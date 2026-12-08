@@ -31,6 +31,9 @@ npm run db:studio    # abre a interface visual do Prisma
 
 ## Testes de autenticacao
 
+O comando `npm test` também executa os testes do chat, com o provedor Gemini simulado.
+Os cinco cenários descritos abaixo se referem apenas à autenticação.
+
 Requer Node.js 22.12 ou superior. Na pasta `backend/`, instale as dependencias com
 `npm ci` e execute:
 
@@ -47,7 +50,7 @@ Os cinco cenarios cobertos sao:
 4. Somente `SUPER_ADMIN` pode aprovar ou rejeitar contas; `ADMIN` e `EDITOR` recebem `403`.
 5. Uma rota protegida recebe `401` quando nao existe login.
 
-O relatorio apresenta exatamente cinco testes, um por cenario. As variacoes de status
+O grupo de autenticacao apresenta cinco testes, um por cenario. As variacoes de status
 e permissoes sao verificadas dentro do respectivo teste.
 As consultas e atualizacoes do Prisma sao simuladas. Senhas, JWT, cookies, controllers e
 middlewares utilizam o codigo real da aplicacao. Essa bateria nao verifica a persistencia
@@ -59,6 +62,35 @@ Os resultados gerados ficam fora do Git. Para acompanhar alteracoes, use `npm ru
 
 O passo a passo e os resultados esperados de cada cenario estao em
 [docs/testes-login.md](../docs/testes-login.md).
+
+## Proteções contra abuso
+
+A API limita o total de requisições por IP, além dos limites específicos de login,
+solicitação de conta, coleta e chat. O chatbot permite uma tarefa simultânea por IP e
+três no total. JSON inválido ou excessivo recebe `400` ou `413` antes dos serviços.
+
+Os valores, as configurações de proxy e as limitações dessas proteções estão em
+[docs/seguranca-api.md](../docs/seguranca-api.md).
+
+## Chat de navegação
+
+`POST /chat` é público e retorna orientações sobre as telas e os processos do ObservaSRS,
+incluindo primeiro acesso, pesquisa de dados, cadastro de empresa e envio de coleta.
+Perguntas amplas recebem sugestões conforme o objetivo do visitante; dúvidas ambíguas
+recebem esclarecimento. O histórico permite orientar continuações da conversa.
+Operações administrativas ficam fora do escopo do assistente.
+Frases sociais comuns, como “obrigado” e “não gostei do serviço”, recebem respostas
+prontas sem chamar o Gemini. O próximo passo usa a etapa informada na conversa;
+sem contexto, o assistente pergunta onde o visitante está.
+Configure `GEMINI_API_KEY` no `.env` do backend e reinicie a API. Sem a chave, perguntas
+que precisam do Gemini retornam `503`; frases sociais prontas e os demais módulos continuam disponíveis.
+
+No Swagger, abra **Assistente de navegação**, selecione `POST /chat` e envie
+`{"mensagem":"Onde vejo os indicadores?","historico":[]}`. O limite é de 20 mensagens
+por minuto por IP. Assuntos fora do site recebem a recusa padrão.
+
+Configuração, exemplos, limites e tratamento dos dados estão em
+[docs/chat-navegacao.md](../docs/chat-navegacao.md).
 
 ## Endpoint inicial
 
