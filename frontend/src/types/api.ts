@@ -231,6 +231,10 @@ export interface AdminReport extends Omit<CreateReportRequest, 'descricao'> {
   publicadoEm: string | null;
 }
 
+export type UpdateReportRequest = Partial<Omit<CreateReportRequest, 'descricao'>> & {
+  descricao?: string | null;
+};
+
 export interface ReportResponse {
   message: string;
   relatorio: AdminReport;

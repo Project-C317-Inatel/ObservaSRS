@@ -1,9 +1,35 @@
 import { api } from './api';
-import type { EvaluationResponse, ListAccessRequestsResponse, RequestStatus } from '../types';
+import type {
+  AccessRequest,
+  EvaluationResponse,
+  ListAccessRequestsResponse,
+  RequestStatus,
+} from '../types';
 
-export function listAccessRequests(status?: RequestStatus): Promise<ListAccessRequestsResponse> {
+export async function listAccessRequests(
+  status?: RequestStatus,
+): Promise<ListAccessRequestsResponse> {
+  if (!status) {
+    const pages = await Promise.all(
+      (['PENDENTE', 'APROVADO', 'REJEITADO'] as const).map((value) => listAccessRequests(value)),
+    );
+    return {
+      solicitacoes: pages
+        .flatMap((page) => page.solicitacoes)
+        .sort((a, b) => a.criadoEm.localeCompare(b.criadoEm)),
+    };
+  }
   const query = status ? `?status=${encodeURIComponent(status)}` : '';
   return api.get<ListAccessRequestsResponse>(`/admin/solicitacoes${query}`);
+}
+
+export async function alterarAcessoConta(id: string, ativo: boolean): Promise<AccessRequest> {
+  return (
+    await api.patch<{ conta: AccessRequest }>(
+      `/admin/contas/${id}/${ativo ? 'reativar' : 'desativar'}`,
+      {},
+    )
+  ).conta;
 }
 
 export function approveAccessRequest(id: string): Promise<EvaluationResponse> {

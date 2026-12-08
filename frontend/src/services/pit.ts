@@ -7,6 +7,7 @@ import type {
   PitItemResponse,
   PitItem,
   UpdatePitItemRequest,
+  AdminPitItem,
 } from '../types';
 
 export function listarItensPit(categoria?: PitCategory): Promise<ListPitResponse> {
@@ -27,4 +28,12 @@ export function atualizarItemPit(
 
 export function alterarAtivacaoItemPit(id: string, ativo: boolean): Promise<PitItemResponse> {
   return atualizarItemPit(id, { ativo });
+}
+
+export async function listarItensPitAdmin() {
+  return (await listarTodasPaginas<'itens', AdminPitItem>('/admin/itens-pit', 'itens')).itens;
+}
+
+export function revisarItemPit(id: string): Promise<PitItemResponse> {
+  return api.patch<PitItemResponse>(`/admin/itens-pit/${id}/revisao`, {});
 }

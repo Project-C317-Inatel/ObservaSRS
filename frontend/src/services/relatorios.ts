@@ -5,6 +5,8 @@ import type {
   PublicReport,
   ReportResponse,
   ReportType,
+  AdminReport,
+  UpdateReportRequest,
 } from '../types';
 import { listarTodasPaginas } from './paginacao';
 
@@ -27,6 +29,14 @@ export function listarRelatorios(tipo?: ReportType): Promise<ListReportsResponse
 
 export function criarRelatorio(dados: CreateReportRequest): Promise<ReportResponse> {
   return api.post<ReportResponse>('/admin/relatorios', dados);
+}
+
+export function listarRelatoriosAdmin(): Promise<{ relatorios: AdminReport[] }> {
+  return listarTodasPaginas<'relatorios', AdminReport>('/admin/relatorios', 'relatorios');
+}
+
+export function editarRelatorio(id: string, dados: UpdateReportRequest): Promise<ReportResponse> {
+  return api.patch<ReportResponse>(`/admin/relatorios/${id}`, dados);
 }
 
 export function uploadRelatorio(id: string, arquivo: File): Promise<ReportResponse> {

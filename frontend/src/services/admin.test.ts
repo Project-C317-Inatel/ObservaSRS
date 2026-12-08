@@ -14,12 +14,14 @@ describe('admin service', () => {
     vi.clearAllMocks();
   });
 
-  it('lista todas as solicitações sem query de status', async () => {
-    vi.mocked(api.get).mockResolvedValueOnce({ solicitacoes: [] });
+  it('reúne os três status porque a API usa PENDENTE quando o status é omitido', async () => {
+    vi.mocked(api.get).mockResolvedValue({ solicitacoes: [] });
 
     await listAccessRequests();
 
-    expect(api.get).toHaveBeenCalledWith('/admin/solicitacoes');
+    expect(api.get).toHaveBeenCalledWith('/admin/solicitacoes?status=PENDENTE');
+    expect(api.get).toHaveBeenCalledWith('/admin/solicitacoes?status=APROVADO');
+    expect(api.get).toHaveBeenCalledWith('/admin/solicitacoes?status=REJEITADO');
   });
 
   it('envia o status selecionado como query string', async () => {
