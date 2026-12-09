@@ -1,11 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const e2eDatabaseUrl =
+  process.env.E2E_DATABASE_URL ??
+  "postgresql://postgres:postgres@127.0.0.1:5434/observasrs_e2e";
+
 export default defineConfig({
   testDir: "./e2e",
   timeout: 30_000,
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
   reporter: [
     ["list"],
     ["html", { outputFolder: "playwright-report", open: "never" }],
@@ -22,9 +27,7 @@ export default defineConfig({
         NODE_ENV: "test",
         PORT: "3333",
         CORS_ORIGIN: "http://localhost:5173",
-        DATABASE_URL:
-          process.env.DATABASE_URL ??
-          "postgresql://postgres:postgres@127.0.0.1:5434/observasrs_e2e",
+        DATABASE_URL: e2eDatabaseUrl,
         JWT_SECRET:
           process.env.JWT_SECRET ??
           "chave-exclusiva-do-ambiente-e2e-com-mais-de-32-caracteres",

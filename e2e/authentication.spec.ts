@@ -110,8 +110,11 @@ test.describe("autenticação e autorização", () => {
     await page.goto("/admin/solicitacoes");
     const row = page.locator("tr").filter({ hasText: email });
     await expect(row).toBeVisible();
-    page.once("dialog", (dialog) => void dialog.accept());
     await row.getByRole("button", { name: "Aprovar" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Aprovar solicitação" })
+      .getByRole("button", { name: "Aprovar", exact: true })
+      .click();
     await expect(row).toHaveCount(0);
   });
 
@@ -136,8 +139,11 @@ test.describe("autenticação e autorização", () => {
     await page.goto("/admin/solicitacoes");
     const row = page.locator("tr").filter({ hasText: email });
     await expect(row).toBeVisible();
-    page.once("dialog", (dialog) => void dialog.accept());
     await row.getByRole("button", { name: "Rejeitar" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Rejeitar solicitação" })
+      .getByRole("button", { name: "Rejeitar", exact: true })
+      .click();
     await expect(row).toHaveCount(0);
   });
 });

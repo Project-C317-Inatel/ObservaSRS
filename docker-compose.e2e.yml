@@ -1,7 +1,6 @@
 services:
   postgres-e2e:
     image: postgres:16
-    container_name: observasrs-postgres-e2e
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
@@ -11,6 +10,12 @@ services:
       - "5434:5432"
     volumes:
       - observasrs_postgres_e2e_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+      start_period: 5s
 
 volumes:
   observasrs_postgres_e2e_data:
