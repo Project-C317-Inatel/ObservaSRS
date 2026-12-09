@@ -154,4 +154,6 @@ docker compose -f docker-compose.e2e.yml down -v
 Reserve as portas 3333 e 5173 para os servidores de teste. `E2E_DATABASE_URL` é usada
 tanto na preparação quanto na API iniciada pelo Playwright; a `DATABASE_URL` do ambiente
 normal não é usada nesse fluxo. O comando final remove os dados do ambiente Docker E2E.
+O comando `db:e2e:setup` usa a configuração Prisma E2E na geração do cliente, nas migrations
+e no seed; a pipeline não precisa de um `.env` local nem da conexão do banco normal.
 O relatório pode ser aberto com `npm run e2e:report`.
