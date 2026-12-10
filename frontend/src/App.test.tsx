@@ -1,12 +1,51 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Navigate, Outlet } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from './App';
 import type { UserRole } from './types';
 
 /** Papel da sessão simulada; `null` representa usuário anônimo. */
 const sessao = vi.hoisted(() => ({ papel: null as UserRole | null }));
+
+vi.mock('./hooks/useAdminSession', () => ({
+  useAdminSession: () => ({
+    status: sessao.papel ? 'authenticated' : 'unauthenticated',
+    user: sessao.papel
+      ? {
+          id: 'session',
+          nome: 'Conta de teste',
+          email: 'equipe@teste.local',
+          papel: sessao.papel,
+          status: 'APROVADO',
+        }
+      : null,
+    error: null,
+    logout: vi.fn(),
+    checkSession: vi.fn(),
+  }),
+}));
+
+vi.mock('./services/indicadores', () => ({
+  listarRegistrosPublicados: vi.fn().mockResolvedValue({ registros: [] }),
+  listarDestaquesHome: vi.fn().mockResolvedValue({
+    destaques: [{ id: 'leitos', valor: 25, rotulo: 'Leitos ocupados', legenda: '2026-01' }],
+  }),
+}));
+vi.mock('./services/coleta', async (original) => ({
+  ...(await original<typeof import('./services/coleta')>()),
+  consultarResumoColetas: vi
+    .fn()
+    .mockResolvedValue({ periodoReferencia: '2026-12', estabelecimentos: 0, leitosOcupados: 0 }),
+}));
+vi.mock('./services/relatorios', async (original) => ({
+  ...(await original<typeof import('./services/relatorios')>()),
+  listarRelatorios: vi.fn().mockResolvedValue({ relatorios: [] }),
+}));
+vi.mock('./services/pit', async (original) => ({
+  ...(await original<typeof import('./services/pit')>()),
+  listarItensPit: vi.fn().mockResolvedValue({ itens: [] }),
+}));
 
 vi.mock('./components/layout/AdminLayout', () => ({
   AdminLayout: () => <Outlet />,
@@ -16,8 +55,8 @@ vi.mock('./features/admin/AccessRequestsPage', () => ({
   AccessRequestsPage: () => <p>Solicitações mockadas</p>,
 }));
 
-vi.mock('./features/admin/ColetasPage', () => ({
-  ColetasPage: () => <p>Coletas mockadas</p>,
+vi.mock('./features/admin/AdminCollectionsPage', () => ({
+  AdminCollectionsPage: () => <p>Coletas mockadas</p>,
 }));
 
 vi.mock('./features/admin/AdminHomePage', () => ({
@@ -51,6 +90,16 @@ function clicarNoMenu(nomeDoLink: string) {
 describe('App', () => {
   beforeEach(() => {
     sessao.papel = null;
+    // Os serviços acima fornecem respostas controladas. Uma chamada não simulada
+    // deve falhar imediatamente, sem depender da rede da máquina.
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+    // Avisos esperados dos cenários simulados não poluem a saída dos testes.
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('mostra a página inicial pública', async () => {

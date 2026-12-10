@@ -1,4 +1,7 @@
 import { api } from './api';
+import { listarTodasPaginas } from './paginacao';
+import type { CollectionSummary } from '../types/management';
+import type { ColetaAdminItem } from '../types';
 import type {
   ColetaAutonomaRequest,
   ColetaAutonomaResponse,
@@ -40,4 +43,24 @@ export function rejeitarColeta(id: string): Promise<ColetaResponse> {
 
 export function alterarPublicacaoColeta(id: string, publicado: boolean): Promise<ColetaResponse> {
   return api.patch<ColetaResponse>(`/admin/coletas/${id}/publicacao`, { publicado });
+}
+
+export async function listarTodasColetas() {
+  return (await listarTodasPaginas<'coletas', ColetaAdminItem>('/admin/coletas', 'coletas'))
+    .coletas;
+}
+
+export function editarColeta(
+  id: string,
+  dados: { leitosOcupados: number; origemVisitantes: string },
+): Promise<ColetaResponse> {
+  return api.patch<ColetaResponse>(`/admin/coletas/${id}`, dados);
+}
+
+export async function consultarResumoColetas(periodoReferencia: string) {
+  return (
+    await api.get<{ resumo: CollectionSummary }>(
+      `/coletas/resumo?periodoReferencia=${encodeURIComponent(periodoReferencia)}`,
+    )
+  ).resumo;
 }

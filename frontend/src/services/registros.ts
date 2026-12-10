@@ -1,10 +1,15 @@
 import { api } from './api';
+
 import type {
   CreateRegistroRequest,
   ListRegistrosAdminResponse,
   RegistroResponse,
   UpdateRegistroRequest,
 } from '../types';
+
+export function excluirRegistroIndicador(id: string): Promise<void> {
+  return api.delete<void>(`/admin/registros-indicadores/${id}`);
+}
 
 export interface FiltrosRegistrosAdmin {
   indicadorId?: string;

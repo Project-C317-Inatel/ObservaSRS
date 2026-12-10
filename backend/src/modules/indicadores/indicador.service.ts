@@ -82,3 +82,23 @@ export async function buscarIndicador(id: string) {
 
   return indicador;
 }
+
+export async function excluirIndicador(id: string): Promise<void> {
+  try {
+    await prisma.indicador.delete({ where: { id } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2025') {
+        throw new AppError(404, 'indicator_not_found', 'Indicador nao encontrado.');
+      }
+      if (error.code === 'P2003') {
+        throw new AppError(
+          409,
+          'indicator_in_use',
+          'Este indicador possui registros vinculados. Exclua os registros antes de excluir o indicador, ou desative-o para preservar o historico.',
+        );
+      }
+    }
+    throw error;
+  }
+}

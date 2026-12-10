@@ -122,6 +122,9 @@ function validate(values: ColetaAutonomaFormValues): ColetaAutonomaErrors {
     values.leitosOcupados < 0
   ) {
     errors.leitosOcupados = 'Informe o número de leitos ocupados (valor ≥ 0).';
+  } else if (!Number.isInteger(values.leitosOcupados) || values.leitosOcupados > 2147483647) {
+    errors.leitosOcupados =
+      'Informe um número inteiro de leitos ocupados, de no máximo 2147483647.';
   }
 
   return errors;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 
 import mascote from '../../assets/mascote/capivara.webp';
 import mascoteIcone from '../../assets/mascote/capivara-icone.webp';
+import { ChatResponse } from './ChatResponse';
 import { ASSISTANT_NAME, CHAT_GREETING, CHAT_SUGGESTIONS } from './content';
 import { useChat } from './useChat';
 
@@ -59,7 +60,9 @@ export function ChatWidget() {
               <h2 id="chat-titulo" className="text-sm font-bold">
                 {ASSISTANT_NAME}
               </h2>
-              <p className="text-xs text-white/80">Pergunte sobre o turismo da cidade</p>
+              <p className="text-xs text-white/80">
+                Ajuda com as páginas e os processos do ObservaSRS
+              </p>
             </div>
             <button
               type="button"
@@ -174,7 +177,7 @@ function Bubble({
         role={erro ? 'alert' : undefined}
       >
         <span className="sr-only">{doUsuario ? 'Você: ' : `${ASSISTANT_NAME}: `}</span>
-        {children}
+        {!doUsuario && !erro ? <ChatResponse text={children} /> : children}
       </p>
     </div>
   );

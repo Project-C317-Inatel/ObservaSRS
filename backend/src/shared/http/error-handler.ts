@@ -10,6 +10,23 @@ export const errorHandler: ErrorRequestHandler = (error, _request, response, nex
     return;
   }
 
+  if (error instanceof Error && 'type' in error) {
+    if (error.type === 'entity.too.large') {
+      response.status(413).json({
+        error: 'payload_too_large',
+        message: 'O corpo JSON deve ter no máximo 1 MB.',
+      });
+      return;
+    }
+    if (error.type === 'entity.parse.failed') {
+      response.status(400).json({
+        error: 'invalid_json',
+        message: 'O corpo da requisição deve conter um JSON válido.',
+      });
+      return;
+    }
+  }
+
   if (error instanceof MulterError) {
     const tamanhoExcedido = error.code === 'LIMIT_FILE_SIZE';
     response.status(tamanhoExcedido ? 413 : 400).json({

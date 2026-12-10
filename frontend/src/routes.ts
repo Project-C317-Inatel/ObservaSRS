@@ -32,9 +32,15 @@ export const HOME_SECTION_BY_PATH: Readonly<Record<string, string>> = {
  * Menu do painel administrativo. Cada tela nova (coletas, relatórios, registros, PIT)
  * entra aqui quando ficar pronta, para o menu nunca ter link quebrado.
  */
-
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { path: '/admin', label: 'Início' },
+  { path: '/admin/setores', label: 'Setores' },
+  { path: '/admin/indicadores', label: 'Indicadores' },
+  { path: '/admin/fontes', label: 'Fontes' },
+  { path: '/admin/registros', label: 'Registros de indicadores' },
+  { path: '/admin/estabelecimentos', label: 'Estabelecimentos' },
   { path: '/admin/coletas', label: 'Coletas' },
+  { path: '/admin/inventario', label: 'Inventário PIT' },
+  { path: '/admin/relatorios', label: 'Relatórios' },
   { path: '/admin/solicitacoes', label: 'Solicitações de acesso', roles: ['SUPER_ADMIN'] },
 ];

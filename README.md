@@ -63,6 +63,12 @@ evitando que o desenvolvimento do frontend e do backend interfiram um no outro.
 
 ## Backend
 
+O assistente de navegação usa `POST /chat` com Gemini. Veja a
+[configuração e os exemplos do chat](docs/chat-navegacao.md).
+
+Os limites de requisições, proteção de chamadas simultâneas e configurações de segurança
+estão em [Proteções da API](docs/seguranca-api.md).
+
 ### Requisitos
 
 - Node.js 22 ou superior (22.12 ou superior para os testes)
@@ -114,23 +120,22 @@ Consulte [backend/README.md](backend/README.md) para ver os demais comandos.
 O passo a passo completo do PostgreSQL, pgAdmin, Prisma e Swagger está em
 [docs/configuracao-postgresql.md](docs/configuracao-postgresql.md).
 
-### Testes de Login
+### Testes do backend
 
 Na pasta `backend/`, execute:
 
 ```powershell
 npm ci
-npm test
+npm run test:all
 ```
 
-A bateria utiliza Vitest e Supertest e apresenta exatamente cinco testes de login,
-sessão e permissões administrativas. O Prisma é simulado, permitindo executar os testes
-sem iniciar a API ou conectar ao PostgreSQL.
+`npm run test:all` usa um PostgreSQL local e executa os 125 testes, incluindo os 41 cenários originais da pirâmide.
+`npm test` executa os 109 testes sem PostgreSQL, incluindo chat, segurança e exclusão, e exibe os resultados no terminal.
 
-O relatório HTML é gerado em `backend/reports/tests/index.html` e pode ser aberto diretamente
-no navegador. Os arquivos gerados não são incluídos no Git.
+O relatório HTML da suíte completa é gerado em `backend/reports/teste/index.html`.
 
-Consulte [docs/testes-login.md](docs/testes-login.md) para ver os cenários e as instruções completas.
+Consulte o [relatório de testes do backend](docs/testes-backend.md) para ver os cenários,
+os requisitos de execução e os resultados da entrega.
 
 ### Setores e Indicadores
 

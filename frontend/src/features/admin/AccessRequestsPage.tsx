@@ -5,6 +5,7 @@ import {
   approveAccessRequest,
   listAccessRequests,
   rejectAccessRequest,
+  alterarAcessoConta,
 } from '../../services/admin';
 import type { AccessRequest, RequestStatus } from '../../types';
 import { Button } from '../../components/ui/Button';
@@ -13,7 +14,7 @@ import { DataTable, type DataTableColumn } from '../../components/ui/DataTable';
 import { StateMessage } from '../../components/ui/StateMessage';
 
 type AdminFilter = 'TODOS' | RequestStatus;
-type Evaluation = 'approve' | 'reject';
+type Evaluation = 'approve' | 'reject' | 'deactivate' | 'reactivate';
 
 /** Ação esperando a confirmação da pessoa na caixa de diálogo. */
 interface PendingAction {
@@ -82,7 +83,8 @@ export function AccessRequestsPage() {
     setError(null);
     try {
       if (pending.action === 'approve') await approveAccessRequest(pending.request.id);
-      else await rejectAccessRequest(pending.request.id);
+      else if (pending.action === 'reject') await rejectAccessRequest(pending.request.id);
+      else await alterarAcessoConta(pending.request.id, pending.action === 'reactivate');
       await loadRequests();
     } catch (requestError: unknown) {
       // 409: a solicitação já foi avaliada por outra pessoa. Recarrega ANTES de mostrar o
@@ -101,6 +103,7 @@ export function AccessRequestsPage() {
     { id: 'nome', header: 'Nome', render: (request) => request.nome, className: 'font-medium' },
     { id: 'email', header: 'E-mail', render: (request) => request.email },
     { id: 'status', header: 'Status', render: (request) => statusLabel(request.status) },
+    { id: 'ativo', header: 'Acesso', render: (request) => (request.ativo ? 'Ativo' : 'Inativo') },
     { id: 'criadoEm', header: 'Criada em', render: (request) => formatDate(request.criadoEm) },
     {
       id: 'acoes',
@@ -131,12 +134,35 @@ export function AccessRequestsPage() {
               </Button>
             </>
           ) : null}
+          {request.status === 'APROVADO' && request.papel !== 'SUPER_ADMIN' ? (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              className="px-3 py-2 text-xs"
+              onClick={() =>
+                setPending({ request, action: request.ativo ? 'deactivate' : 'reactivate' })
+              }
+            >
+              {request.ativo ? 'Desativar conta' : 'Reativar conta'}
+            </Button>
+          ) : null}
         </div>
       ),
     },
   ];
 
-  const isApprove = pending?.action === 'approve';
+  const actionLabel = {
+    approve: 'Aprovar solicitação',
+    reject: 'Rejeitar solicitação',
+    deactivate: 'Desativar conta',
+    reactivate: 'Reativar conta',
+  }[pending?.action ?? 'approve'];
+  const actionVerb = {
+    approve: 'aprovar',
+    reject: 'rejeitar',
+    deactivate: 'desativar',
+    reactivate: 'reativar',
+  }[pending?.action ?? 'approve'];
 
   return (
     <>
@@ -144,7 +170,9 @@ export function AccessRequestsPage() {
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="text-xl font-semibold">Solicitações de acesso</h2>
-            <p className="mt-1 text-sm text-slate-600">Gerencie os integrantes da equipe SMCELT.</p>
+            <p className="mt-1 text-sm text-slate-600">
+              Avalie solicitações e desative ou reative contas aprovadas da equipe SMCELT.
+            </p>
           </div>
           <label className="text-sm font-medium text-slate-700">
             Status
@@ -183,9 +211,9 @@ export function AccessRequestsPage() {
 
       <ConfirmDialog
         open={pending !== null}
-        title={isApprove ? 'Aprovar solicitação' : 'Rejeitar solicitação'}
-        message={`Deseja ${isApprove ? 'aprovar' : 'rejeitar'} a solicitação de ${pending?.request.nome ?? ''}?`}
-        confirmLabel={isApprove ? 'Aprovar' : 'Rejeitar'}
+        title={actionLabel}
+        message={`Deseja ${actionVerb} ${pending?.action === 'approve' || pending?.action === 'reject' ? 'a solicitação' : 'a conta'} de ${pending?.request.nome ?? ''}?`}
+        confirmLabel={actionVerb.charAt(0).toUpperCase() + actionVerb.slice(1)}
         busy={busy}
         onConfirm={() => void confirmEvaluation()}
         onCancel={() => setPending(null)}

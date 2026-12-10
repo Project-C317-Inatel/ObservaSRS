@@ -1,11 +1,12 @@
 import type { SecondaryCard } from '../../types/indicators';
+import { formatPeriod } from './format';
 
 export interface SecondaryMetricCardsProps {
   cards: readonly SecondaryCard[];
 }
 
 export function SecondaryMetricCards({ cards }: SecondaryMetricCardsProps) {
-  const numberFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+  const numberFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 
   return (
     <section aria-labelledby="metricas-secundarias">
@@ -19,6 +20,11 @@ export function SecondaryMetricCards({ cards }: SecondaryMetricCardsProps) {
             className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
           >
             <p className="text-sm font-medium text-slate-600">{card.label}</p>
+            {card.referencePeriod && (
+              <p className="mt-1 text-xs text-slate-500">
+                Referência: {formatPeriod(card.referencePeriod)}
+              </p>
+            )}
             <p className="mt-2 text-2xl font-bold text-brand-blue">
               {card.value === null ? '—' : numberFormat.format(card.value)}
               {card.value !== null && card.unit ? (

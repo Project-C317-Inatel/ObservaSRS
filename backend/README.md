@@ -21,7 +21,8 @@ npm start            # executa o build gerado
 npm run typecheck    # verifica os tipos TypeScript
 npm run lint         # verifica a qualidade do codigo
 npm run format:check # verifica a formatacao
-npm test             # executa os testes e gera relatorio HTML
+npm test             # executa os testes sem PostgreSQL
+npm run test:all     # executa as tres camadas com PostgreSQL local
 npm run test:watch   # reexecuta os testes ao alterar arquivos
 npm run db:setup     # aplica migrations e cria o super administrador inicial
 npm run db:migrate   # cria/aplica migrations durante o desenvolvimento
@@ -29,36 +30,54 @@ npm run db:deploy    # aplica migrations existentes sem executar o seed
 npm run db:studio    # abre a interface visual do Prisma
 ```
 
-## Testes de autenticacao
+## Testes automatizados
 
-Requer Node.js 22.12 ou superior. Na pasta `backend/`, instale as dependencias com
-`npm ci` e execute:
+`npm test` executa os testes que não exigem PostgreSQL: autenticação com persistência
+simulada, regras unitárias, chat com Gemini simulado, segurança e exclusão de cadastros.
+Vitest executa os cenários e Supertest envia as requisições à aplicação Express.
 
-```powershell
-npm test
-```
+`npm run test:all` inclui também os testes de integração e os fluxos HTTP E2E, com
+Prisma, PostgreSQL e armazenamento de PDFs reais em um ambiente temporário.
+O PostgreSQL local deve permitir a conexão ao banco `postgres` e a criação de bancos
+(`CREATEDB`). O banco da aplicação e seus arquivos não são alterados.
 
-Vitest executa os testes e Supertest envia as requisicoes para a aplicacao Express.
-Os cinco cenarios cobertos sao:
+A suíte original da pirâmide tem 41 cenários. A execução completa também inclui os
+testes de chat, segurança e exclusão adicionados posteriormente à `main`.
 
-1. Login valido cria um cookie `HttpOnly` e permite consultar a sessao.
-2. Senha incorreta retorna `401`, sem criar sessao.
-3. Contas pendentes e rejeitadas recebem `403`, mesmo com senha correta.
-4. Somente `SUPER_ADMIN` pode aprovar ou rejeitar contas; `ADMIN` e `EDITOR` recebem `403`.
-5. Uma rota protegida recebe `401` quando nao existe login.
+O relatório HTML único da execução completa fica em `reports/teste/index.html`.
+Para acompanhar alterações sem banco, use `npm run test:watch`.
 
-O relatorio apresenta exatamente cinco testes, um por cenario. As variacoes de status
-e permissoes sao verificadas dentro do respectivo teste.
-As consultas e atualizacoes do Prisma sao simuladas. Senhas, JWT, cookies, controllers e
-middlewares utilizam o codigo real da aplicacao. Essa bateria nao verifica a persistencia
-no PostgreSQL e nao exige banco, `.env` configurado ou servidor em execucao.
+Os requisitos, cenários e resultados estão no [relatório de testes do backend](../docs/testes-backend.md).
+Os cinco cenários iniciais de autenticação estão detalhados em [Testes de login](../docs/testes-login.md).
 
-Ao terminar, abra `reports/tests/index.html` no navegador. O arquivo e independente e
-mostra os casos aprovados, falhas e duracoes; pode ser compartilhado como relatorio da execucao.
-Os resultados gerados ficam fora do Git. Para acompanhar alteracoes, use `npm run test:watch`.
+## Proteções contra abuso
 
-O passo a passo e os resultados esperados de cada cenario estao em
-[docs/testes-login.md](../docs/testes-login.md).
+A API limita o total de requisições por IP, além dos limites específicos de login,
+solicitação de conta, coleta e chat. O chatbot permite uma tarefa simultânea por IP e
+três no total. JSON inválido ou excessivo recebe `400` ou `413` antes dos serviços.
+
+Os valores, as configurações de proxy e as limitações dessas proteções estão em
+[docs/seguranca-api.md](../docs/seguranca-api.md).
+
+## Chat de navegação
+
+`POST /chat` é público e retorna orientações sobre as telas e os processos do ObservaSRS,
+incluindo primeiro acesso, pesquisa de dados, cadastro de empresa e envio de coleta.
+Perguntas amplas recebem sugestões conforme o objetivo do visitante; dúvidas ambíguas
+recebem esclarecimento. O histórico permite orientar continuações da conversa.
+Operações administrativas ficam fora do escopo do assistente.
+Frases sociais comuns, como “obrigado” e “não gostei do serviço”, recebem respostas
+prontas sem chamar o Gemini. O próximo passo usa a etapa informada na conversa;
+sem contexto, o assistente pergunta onde o visitante está.
+Configure `GEMINI_API_KEY` no `.env` do backend e reinicie a API. Sem a chave, perguntas
+que precisam do Gemini retornam `503`; frases sociais prontas e os demais módulos continuam disponíveis.
+
+No Swagger, abra **Assistente de navegação**, selecione `POST /chat` e envie
+`{"mensagem":"Onde vejo os indicadores?","historico":[]}`. O limite é de 20 mensagens
+por minuto por IP. Assuntos fora do site recebem a recusa padrão.
+
+Configuração, exemplos, limites e tratamento dos dados estão em
+[docs/chat-navegacao.md](../docs/chat-navegacao.md).
 
 ## Endpoint inicial
 
