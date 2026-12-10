@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router';
 
 import { useAdminSession } from '../../hooks/useAdminSession';
 import { SESSAO_EXPIRADA_EVENT } from '../../services/api';
 import { ADMIN_NAV } from '../../routes';
 import { roleLabels } from '../../shared/account';
+import { Button } from '../ui/Button';
 
 const baseLink =
   'rounded-lg px-3 py-2 text-sm font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-purple';
@@ -18,8 +19,9 @@ const idleLink = 'text-slate-700 hover:bg-slate-100';
  */
 export function AdminLayout() {
   const session = useAdminSession();
-
   const navigate = useNavigate();
+  const [saindo, setSaindo] = useState(false);
+  const [erroSair, setErroSair] = useState<string | null>(null);
 
   // Se qualquer chamada do painel receber 401 (a sessão expirou enquanto a pessoa usava),
   // a api avisa com um evento e aqui mandamos para o login. Vale para todas as telas.
@@ -39,6 +41,18 @@ export function AdminLayout() {
   }
   if (session.status === 'error') {
     return <StatusPanel message={session.error ?? 'Não foi possível validar sua sessão.'} />;
+  }
+
+  async function sair() {
+    setSaindo(true);
+    setErroSair(null);
+    try {
+      await session.logout();
+      navigate('/login', { replace: true });
+    } catch (error: unknown) {
+      setErroSair(error instanceof Error ? error.message : 'Não foi possível sair.');
+      setSaindo(false);
+    }
   }
 
   const papel = session.user?.papel;
@@ -62,6 +76,14 @@ export function AdminLayout() {
             <Link to="/" className="font-semibold underline underline-offset-4">
               Voltar ao site
             </Link>
+            <Button
+              variant="secondary"
+              className="border-white px-4 py-2 text-white hover:bg-white/10"
+              disabled={saindo}
+              onClick={() => void sair()}
+            >
+              {saindo ? 'Saindo...' : 'Sair'}
+            </Button>
           </div>
         </div>
       </header>
@@ -82,6 +104,14 @@ export function AdminLayout() {
       </nav>
 
       <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+        {erroSair ? (
+          <p
+            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-900"
+            role="alert"
+          >
+            {erroSair}
+          </p>
+        ) : null}
         <Outlet />
       </main>
     </div>

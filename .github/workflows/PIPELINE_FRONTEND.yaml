@@ -1,4 +1,3 @@
-
 name: pipe_front
 
 on:
@@ -101,7 +100,9 @@ jobs:
 
   e2e:
     name: teste_e2e
-    runs-on: ubuntu-latest
+    # Fixado no 24.04: no ubuntu-latest (26.04) o "playwright install --with-deps"
+    # não encontra os pacotes de fontes e falha.
+    runs-on: ubuntu-24.04
     needs: build
     timeout-minutes: 20
 
