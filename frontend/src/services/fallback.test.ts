@@ -18,12 +18,12 @@ describe('fallback service', () => {
     expect(shouldUseFallback()).toBe(true);
   });
 
-  it('retorna isMockMode false e shouldUseFallback true em ambiente dev sem VITE_USE_MOCKS', () => {
+  it('não substitui uma falha da API por dados demonstrativos no desenvolvimento', () => {
     vi.stubEnv('VITE_USE_MOCKS', 'false');
     vi.stubEnv('DEV', true);
 
     expect(isMockMode()).toBe(false);
-    expect(shouldUseFallback()).toBe(true);
+    expect(shouldUseFallback()).toBe(false);
   });
 
   it('retorna false para isMockMode e shouldUseFallback em ambiente de produção sem a flag', () => {

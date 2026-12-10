@@ -63,6 +63,12 @@ evitando que o desenvolvimento do frontend e do backend interfiram um no outro.
 
 ## Backend
 
+O assistente de navegação usa `POST /chat` com Gemini. Veja a
+[configuração e os exemplos do chat](docs/chat-navegacao.md).
+
+Os limites de requisições, proteção de chamadas simultâneas e configurações de segurança
+estão em [Proteções da API](docs/seguranca-api.md).
+
 ### Requisitos
 
 - Node.js 22 ou superior (22.12 ou superior para os testes)

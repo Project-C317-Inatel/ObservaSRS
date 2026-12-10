@@ -1,5 +1,25 @@
 # Relatorios e PDFs
 
+## Fluxo pelo frontend
+
+O cadastro, envio e publicacao tambem podem ser feitos pelo site, sem Swagger:
+
+1. Com o PostgreSQL e a API em execucao, rode `npm run dev` na pasta `frontend/`.
+2. Abra `http://localhost:5173/login` e entre com ADMIN ou SUPER_ADMIN aprovado e ativo.
+3. No painel, entre em **Relatorios** (`/admin/relatorios`).
+4. Preencha titulo, tipo, periodo de referencia e descricao opcional e clique em **Criar rascunho**.
+5. Selecione um PDF valido de ate 10 MB e clique em **Enviar PDF**.
+6. Confira por **Baixar PDF para conferir**. O arquivo ainda nao esta publico.
+7. Clique em **Publicar relatorio** e confirme. Abra **Ver relatorios publicos** e use **Baixar PDF**.
+8. Para retirar o documento, volte ao painel, escolha **Gerenciar** e **Despublicar relatorio**.
+
+Os rascunhos continuam salvos se um upload falhar. A lista permite retomar o envio sem
+criar outro cadastro. A edicao dos metadados preserva o estado de publicacao; substituir
+o arquivo exige despublicar primeiro. A despublicacao preserva cadastro e PDF, mas nao
+apaga copias ja baixadas. A validacao completa do PDF continua sendo feita pela API.
+
+As secoes abaixo descrevem o mesmo fluxo pelos endpoints para consulta tecnica.
+
 ## Preparacao
 
 Na pasta `backend/`, com o PostgreSQL em execucao e o `.env` configurado:

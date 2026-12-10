@@ -7,11 +7,9 @@ export function isMockMode(): boolean {
 }
 
 /**
- * Retorna true quando uma falha na chamada à API (404, 500 ou NetworkError)
- * deve adotar os dados simulados como fallback transparente com status 'ready'.
- * Em build de produção sem a flag VITE_USE_MOCKS=true, retorna false para expor
- * o estado de erro real da interface.
+ * Dados demonstrativos exigem a flag explícita, inclusive no desenvolvimento.
+ * Falhas da API não devem ser escondidas por exemplos locais.
  */
 export function shouldUseFallback(): boolean {
-  return isMockMode() || Boolean(import.meta.env.DEV);
+  return isMockMode();
 }

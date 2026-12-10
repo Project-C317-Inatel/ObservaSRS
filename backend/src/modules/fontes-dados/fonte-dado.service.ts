@@ -39,3 +39,23 @@ export async function buscarFonteDado(id: string) {
 
   return fonte;
 }
+
+export async function excluirFonteDado(id: string): Promise<void> {
+  try {
+    await prisma.fonteDado.delete({ where: { id } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2025') {
+        throw new AppError(404, 'data_source_not_found', 'Fonte de dados nao encontrada.');
+      }
+      if (error.code === 'P2003') {
+        throw new AppError(
+          409,
+          'data_source_in_use',
+          'Esta fonte possui registros vinculados. Exclua ou transfira os registros antes de excluir a fonte.',
+        );
+      }
+    }
+    throw error;
+  }
+}

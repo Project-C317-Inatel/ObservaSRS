@@ -43,6 +43,7 @@ export function ColetaAutonomaForm({
           <input
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-brand-purple focus:ring-2 focus:ring-brand-purple/20"
             id="nomeEstabelecimento"
+            maxLength={150}
             name="nomeEstabelecimento"
             type="text"
             value={values.nomeEstabelecimento}
@@ -119,11 +120,12 @@ export function ColetaAutonomaForm({
             name="leitosOcupados"
             type="number"
             min={0}
+            max={2147483647}
             step={1}
             value={values.leitosOcupados === null ? '' : values.leitosOcupados}
             onChange={(event) => {
               const val = event.target.value;
-              updateField('leitosOcupados', val === '' ? null : parseInt(val, 10));
+              updateField('leitosOcupados', val === '' ? null : Number(val));
             }}
             aria-describedby={errors.leitosOcupados ? 'leitosOcupados-error' : undefined}
             aria-invalid={Boolean(errors.leitosOcupados)}

@@ -1,5 +1,5 @@
 import fotoCidade from '../../assets/photos/banner.webp';
-import fotoCCCF from '../../assets/photos/cccf.webp';
+import fotoCCCF from '../../assets/photos/cccf.avif';
 
 import {
   CCCF_CLOSING,

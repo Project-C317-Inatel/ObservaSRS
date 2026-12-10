@@ -46,6 +46,7 @@ export type {
   StatusResponse,
   UpdatePitItemRequest,
   UpdateRegistroRequest,
+  UpdateReportRequest,
   UserRole,
 } from './api';
 export type {

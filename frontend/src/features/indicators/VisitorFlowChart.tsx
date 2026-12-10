@@ -16,6 +16,7 @@ import { formatPeriod } from './format';
 export interface VisitorFlowChartProps {
   data: readonly VisitorFlowPoint[];
   chartType: ChartType;
+  metricLabel?: string;
 }
 
 const numberFormat = new Intl.NumberFormat('pt-BR');
@@ -27,7 +28,7 @@ const COR_TEXTO = '#475569'; // slate-600
 
 const formatarNumero = (valor: number) => numberFormat.format(valor);
 
-export function VisitorFlowChart({ data, chartType }: VisitorFlowChartProps) {
+export function VisitorFlowChart({ data, chartType, metricLabel }: VisitorFlowChartProps) {
   if (data.length === 0) return null;
 
   const chartData = data.map((point) => ({
@@ -43,7 +44,7 @@ export function VisitorFlowChart({ data, chartType }: VisitorFlowChartProps) {
     <div
       className="mt-6 h-72 w-full"
       role="img"
-      aria-label={`Gráfico do fluxo de visitantes por período. ${resumo}`}
+      aria-label={`${metricLabel ? `Gráfico de ${metricLabel}` : 'Gráfico do fluxo de visitantes'} por período. ${resumo}`}
     >
       <ResponsiveContainer
         width="100%"
@@ -62,7 +63,7 @@ export function VisitorFlowChart({ data, chartType }: VisitorFlowChartProps) {
             <Tooltip formatter={(valor) => formatarNumero(Number(valor))} />
             <Bar
               dataKey="visitantes"
-              name="Visitantes"
+              name={metricLabel ?? 'Visitantes'}
               fill={COR_PRINCIPAL}
               radius={[6, 6, 0, 0]}
               maxBarSize={54}
@@ -81,7 +82,7 @@ export function VisitorFlowChart({ data, chartType }: VisitorFlowChartProps) {
             <Line
               type="monotone"
               dataKey="visitantes"
-              name="Visitantes"
+              name={metricLabel ?? 'Visitantes'}
               stroke={COR_PRINCIPAL}
               strokeWidth={3}
               dot={{ r: 5, fill: COR_PRINCIPAL }}

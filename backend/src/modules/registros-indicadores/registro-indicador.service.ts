@@ -194,3 +194,18 @@ export async function buscarRegistroIndicador(id: string) {
 
   return registro;
 }
+
+export async function excluirRegistroIndicador(id: string): Promise<void> {
+  try {
+    await prisma.registroIndicador.delete({ where: { id } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+      throw new AppError(
+        404,
+        'indicator_record_not_found',
+        'Registro de indicador nao encontrado.',
+      );
+    }
+    throw error;
+  }
+}
