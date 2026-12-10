@@ -28,7 +28,24 @@ npm run db:setup     # aplica migrations e cria o super administrador inicial
 npm run db:migrate   # cria/aplica migrations durante o desenvolvimento
 npm run db:deploy    # aplica migrations existentes sem executar o seed
 npm run db:studio    # abre a interface visual do Prisma
+npm run db:demo      # cria os dados de demonstracao (numeros ficticios)
+npm run db:demo:remover # apaga somente os dados de demonstracao
+
 ```
+
+## Dados de demonstração
+
+Sem cadastros, as páginas públicas ficam vazias, porque o site mostra apenas dados
+publicados pela SMCELT. Para apresentar o projeto, `npm run db:demo` cadastra setores,
+indicadores com seis meses de valores, dois relatórios com PDF, itens do PIT e coletas
+aprovadas e publicadas no mês atual.
+
+- Rode depois do `npm run db:setup`, porque os relatórios e as coletas precisam do super administrador.
+- Os números são **fictícios**. As fontes têm "(demonstração)" no nome e os textos avisam isso.
+- Os registros usam ids que começam com `dddddddd-`. Rodar de novo atualiza os mesmos
+  registros, e `npm run db:demo:remover` apaga só eles, sem tocar nos cadastros da equipe.
+- O resumo das coletas abre no mês atual: se o mês virar, rode `npm run db:demo` de novo.
+- O script não roda com `NODE_ENV=production`.
 
 ## Testes automatizados
 

@@ -24,7 +24,9 @@
     "db:e2e:deploy": "prisma migrate deploy --config prisma-e2e.config.ts",
     "db:e2e:seed": "prisma db seed --config prisma-e2e.config.ts",
     "db:e2e:setup": "prisma generate --config prisma-e2e.config.ts && prisma migrate deploy --config prisma-e2e.config.ts && prisma db seed --config prisma-e2e.config.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:demo": "tsx prisma/seed-demo.ts",
+    "db:demo:remover": "tsx prisma/seed-demo.ts --remover"
   },
   "engines": {
     "node": ">=22.0.0",
