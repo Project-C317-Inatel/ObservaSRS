@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { CCCF_INITIATIVES, CITY_MILESTONES } from './content';
+import { CCCF_INITIATIVES, CITY_MATERIALS, CITY_MILESTONES } from './content';
 import { CityPage } from './CityPage';
 
 describe('CityPage', () => {
@@ -32,6 +32,28 @@ describe('CityPage', () => {
 
     for (const iniciativa of CCCF_INITIATIVES) {
       expect(screen.getByRole('heading', { level: 3, name: iniciativa.nome })).toBeInTheDocument();
+    }
+  });
+
+  it('liga para o álbum de fotos e o livreto em uma nova aba', () => {
+    render(<CityPage />);
+
+    const secao = screen.getByRole('region', { name: 'Fotos e materiais da cidade' });
+    const links = within(secao).getAllByRole('link');
+
+    expect(links).toHaveLength(CITY_MATERIALS.length);
+    expect(within(secao).getByRole('link', { name: /Ver o álbum no Flickr/ })).toHaveAttribute(
+      'href',
+      'https://www.flickr.com/photos/santaritadosapucai/albums/72177720336320079/',
+    );
+    expect(within(secao).getByRole('link', { name: /Abrir o livreto/ })).toHaveAttribute(
+      'href',
+      'https://online.fliphtml5.com/eqiwj/qrfa/index.html',
+    );
+    for (const link of links) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(link).toHaveAccessibleName(/abre em uma nova aba/);
     }
   });
 });

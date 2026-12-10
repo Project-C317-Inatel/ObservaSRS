@@ -66,3 +66,28 @@ export const CCCF_RECOGNITION =
 
 export const CCCF_CLOSING =
   'O resultado é uma cidade onde tecnologia e criatividade não são mundos separados — são a mesma coisa.';
+
+export interface CityMaterial {
+  titulo: string;
+  descricao: string;
+  acao: string;
+  url: string;
+}
+
+/** Materiais oficiais enviados pela SMCELT. Os links abrem na fonte original. */
+export const CITY_MATERIALS: readonly CityMaterial[] = [
+  {
+    titulo: 'Álbum de fotos da cidade',
+    descricao:
+      'Quase 100 fotos de Santa Rita do Sapucaí no álbum oficial da Prefeitura: casarios, igrejas, praças, eventos e paisagens.',
+    acao: 'Ver o álbum no Flickr',
+    url: 'https://www.flickr.com/photos/santaritadosapucai/albums/72177720336320079/',
+  },
+  {
+    titulo: 'Livreto da Rota da Inovação',
+    descricao:
+      'Guia digital da Rota da Inovação, o produto turístico que convida a conhecer a cidade da tecnologia e da criatividade.',
+    acao: 'Abrir o livreto',
+    url: 'https://online.fliphtml5.com/eqiwj/qrfa/index.html',
+  },
+];
