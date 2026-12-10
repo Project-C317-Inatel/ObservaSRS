@@ -8,6 +8,7 @@
  * Todos os registros usam ids fixos que começam com "dddddddd-", então rodar de novo
  * não duplica nada, e a remoção não toca em dados cadastrados pela equipe.
  * As fontes de dados levam "(demonstração)" no nome, para ninguém confundir com dados oficiais.
+ * Os itens do PIT são a exceção: usam informações reais e públicas da cidade.
  */
 import 'dotenv/config';
 
@@ -148,41 +149,114 @@ const relatorios = [
   },
 ];
 
+/**
+ * Itens do PIT. Diferente dos números, estes textos são REAIS: vêm do site de turismo da
+ * Prefeitura (visitesrs.com.br) e de notícias. A foto pode ser incluída depois pelo painel
+ * (campo "Endereço da imagem"); o script não apaga a foto ao rodar de novo.
+ */
 const itensPit = [
   {
     id: demoId(61),
-    nome: 'Igreja Matriz de Santa Rita de Cássia',
-    categoria: 'Museu / Cultura',
-    descricao: 'Texto de demonstração: ponto histórico no centro da cidade.',
-    localizacao: 'Centro',
+    nome: 'Morro do Cruzeiro',
+    categoria: 'Atração Natural',
+    descricao:
+      'Morro no meio da cidade, muito procurado para ver o pôr do sol. Aberto 24 horas, sem estrutura no local.',
+    localizacao: 'Vila das Fontes',
   },
   {
     id: demoId(62),
-    nome: 'Praça Santa Rita',
-    categoria: 'Parque Urbano',
-    descricao: 'Texto de demonstração: praça central, ponto de encontro e de eventos.',
-    localizacao: 'Centro',
+    nome: 'Museu Histórico Delfim Moreira',
+    categoria: 'Museu / Cultura',
+    descricao:
+      'Museu sobre a história de Santa Rita do Sapucaí. Segunda a sexta, das 8h30 às 16h30; sábado com agendamento (35 3473-1071).',
+    localizacao: 'Praça Doutor Delfim Moreira, 42 - Centro',
   },
   {
     id: demoId(63),
-    nome: 'Centro Cultural (CCCF)',
-    categoria: 'Arte / Cultura',
-    descricao: 'Texto de demonstração: espaço de exposições e atividades culturais.',
-    localizacao: 'Centro',
+    nome: 'Santuário de Santa Rita de Cássia',
+    categoria: 'Museu / Cultura',
+    descricao:
+      'Principal templo da cidade, onde fica a imagem de Santa Rita trazida de Portugal na fundação de Santa Rita do Sapucaí.',
+    localizacao: 'Praça Santa Rita - Centro',
   },
   {
     id: demoId(64),
-    nome: 'Feira de artesanato e gastronomia',
-    categoria: 'Gastronomia',
-    descricao: 'Texto de demonstração: comidas típicas e artesanato local.',
-    localizacao: 'Centro',
+    nome: 'Instituições do Vale da Eletrônica',
+    categoria: 'Museu / Cultura',
+    descricao:
+      'ETE FMC, Inatel e FAI, as escolas que deram origem ao Vale da Eletrônica. Visitas com agendamento em cada instituição.',
+    localizacao: 'Centro e Jardim Santo Antônio',
   },
   {
     id: demoId(65),
-    nome: 'Trilha da Serra',
-    categoria: 'Atração Natural',
-    descricao: 'Texto de demonstração: trilha com vista para a Serra da Mantiqueira.',
-    localizacao: 'Zona rural',
+    nome: 'Festival Sabores do Vale',
+    categoria: 'Gastronomia',
+    descricao:
+      'Festival de gastronomia mineira com música ao vivo e produtores locais, com apoio do Sebrae Minas. Acontece em julho, com entrada gratuita.',
+    localizacao: 'ETE FMC - Av. Sinhá Moreira, 350 - Centro',
+  },
+  {
+    id: demoId(66),
+    nome: 'Mercado Municipal Benedito Pereira dos Reis',
+    categoria: 'Gastronomia',
+    descricao:
+      'Conhecido pelo pastel e pela linguiça artesanal. Segunda a sábado, das 7h às 18h; domingo, das 7h às 12h.',
+    localizacao: 'Alameda José Cleto Duarte - Centro',
+  },
+  {
+    id: demoId(67),
+    nome: 'Feira Livre Municipal',
+    categoria: 'Gastronomia',
+    descricao: 'Feira de produtores locais aos domingos, das 8h às 12h.',
+    localizacao: 'Alameda José Cleto Duarte - Centro',
+  },
+  {
+    id: demoId(68),
+    nome: 'Campão',
+    categoria: 'Parque Urbano',
+    descricao:
+      'Grande área aberta onde as pessoas caminham, correm, andam de bicicleta e de patins e jogam vôlei. Recebe shows e a festa de Santa Rita.',
+    localizacao: 'Santa Rita do Sapucaí',
+  },
+  {
+    id: demoId(69),
+    nome: 'HackTown',
+    categoria: 'Evento / Comércio',
+    descricao:
+      'Festival de inovação, tecnologia e criatividade que ocupa ruas, praças, escolas e bares da cidade, com mais de mil atrações. Acontece em setembro.',
+    localizacao: 'Vários pontos da cidade',
+  },
+  {
+    id: demoId(70),
+    nome: 'Festa de Santa Rita',
+    categoria: 'Evento / Comércio',
+    descricao:
+      'Festa da padroeira, em maio, com novenas, bênção das rosas, procissão luminosa e shows.',
+    localizacao: 'Santuário de Santa Rita e Campão',
+  },
+  {
+    id: demoId(71),
+    nome: 'Feirão Folclórico',
+    categoria: 'Evento / Comércio',
+    descricao:
+      'Evento do Dia do Folclore (22 de agosto), com lendas, danças, músicas, comidas típicas e show de calouros.',
+    localizacao: 'Centro Municipal de Eventos - Jardim das Palmeiras',
+  },
+  {
+    id: demoId(72),
+    nome: 'Carnaval',
+    categoria: 'Evento / Comércio',
+    descricao:
+      'Carnaval de Santa Rita do Sapucaí, um dos atrativos da cidade no circuito turístico regional.',
+    localizacao: 'Santa Rita do Sapucaí',
+  },
+  {
+    id: demoId(73),
+    nome: 'Teatro Inatel',
+    categoria: 'Arte / Cultura',
+    descricao:
+      'Teatro do Inatel, que recebe espetáculos, apresentações e eventos como o Noite Feliz.',
+    localizacao: 'Inatel - Av. João de Camargo, 510 - Centro',
   },
 ];
 
