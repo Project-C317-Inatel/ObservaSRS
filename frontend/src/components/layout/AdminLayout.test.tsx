@@ -1,8 +1,9 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AdminSessionStatus } from '../../hooks/useAdminSession';
+import { SESSAO_EXPIRADA_EVENT } from '../../services/api';
 import type { UserRole } from '../../types';
 import { AdminLayout } from './AdminLayout';
 
@@ -88,5 +89,16 @@ describe('AdminLayout', () => {
     renderLayout();
 
     expect(screen.getByRole('status')).toHaveTextContent('Você não tem permissão');
+  });
+
+    it('manda para o login quando alguma tela do painel recebe 401', () => {
+    renderLayout();
+    expect(screen.getByText('Conteúdo do início')).toBeVisible();
+
+    act(() => {
+      window.dispatchEvent(new Event(SESSAO_EXPIRADA_EVENT));
+    });
+
+    expect(screen.getByText('Tela de login')).toBeInTheDocument();
   });
 });

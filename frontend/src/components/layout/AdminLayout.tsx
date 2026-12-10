@@ -1,6 +1,8 @@
-import { Link, Navigate, NavLink, Outlet } from 'react-router';
+import { useEffect } from 'react';
+import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router';
 
 import { useAdminSession } from '../../hooks/useAdminSession';
+import { SESSAO_EXPIRADA_EVENT } from '../../services/api';
 import { ADMIN_NAV } from '../../routes';
 import { roleLabels } from '../../shared/account';
 
@@ -16,6 +18,19 @@ const idleLink = 'text-slate-700 hover:bg-slate-100';
  */
 export function AdminLayout() {
   const session = useAdminSession();
+
+  const navigate = useNavigate();
+
+  // Se qualquer chamada do painel receber 401 (a sessão expirou enquanto a pessoa usava),
+  // a api avisa com um evento e aqui mandamos para o login. Vale para todas as telas.
+  useEffect(() => {
+    function irParaLogin() {
+      navigate('/login', { replace: true });
+    }
+
+    window.addEventListener(SESSAO_EXPIRADA_EVENT, irParaLogin);
+    return () => window.removeEventListener(SESSAO_EXPIRADA_EVENT, irParaLogin);
+  }, [navigate]);
 
   if (session.status === 'checking') return <StatusPanel message="Validando sua sessão..." />;
   if (session.status === 'unauthenticated') return <Navigate to="/login" replace />;

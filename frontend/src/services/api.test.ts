@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { api, ApiRequestError, InvalidApiResponseError, NetworkError } from './api';
+import {
+  api,
+  ApiRequestError,
+  InvalidApiResponseError,
+  NetworkError,
+  SESSAO_EXPIRADA_EVENT,
+} from './api';
 
 describe('api client', () => {
   const originalFetch = globalThis.fetch;
@@ -233,5 +239,37 @@ describe('api client', () => {
       code: null,
       message: 'O recurso solicitado não foi encontrado.',
     });
+  });
+
+    it('avisa que a sessão expirou quando a API responde 401', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 401,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ error: 'authentication_required', message: 'Faça login.' }),
+    });
+    const ouvinte = vi.fn();
+    window.addEventListener(SESSAO_EXPIRADA_EVENT, ouvinte);
+
+    await expect(api.get('/admin/coletas')).rejects.toBeInstanceOf(ApiRequestError);
+
+    expect(ouvinte).toHaveBeenCalledOnce();
+    window.removeEventListener(SESSAO_EXPIRADA_EVENT, ouvinte);
+  });
+
+  it('não avisa sessão expirada em outros erros, como 403', async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ error: 'admin_required', message: 'Sem permissão.' }),
+    });
+    const ouvinte = vi.fn();
+    window.addEventListener(SESSAO_EXPIRADA_EVENT, ouvinte);
+
+    await expect(api.get('/admin/solicitacoes')).rejects.toBeInstanceOf(ApiRequestError);
+
+    expect(ouvinte).not.toHaveBeenCalled();
+    window.removeEventListener(SESSAO_EXPIRADA_EVENT, ouvinte);
   });
 });
