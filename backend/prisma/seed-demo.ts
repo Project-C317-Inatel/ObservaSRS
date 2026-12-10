@@ -151,13 +151,22 @@ const relatorios = [
 
 /**
  * Itens do PIT. Diferente dos números, estes textos são REAIS: vêm do site de turismo da
- * Prefeitura (visitesrs.com.br) e de notícias. A foto pode ser incluída depois pelo painel
- * (campo "Endereço da imagem"); o script não apaga a foto ao rodar de novo.
+ * Prefeitura (visitesrs.com.br) e de notícias. As fotos são do álbum oficial da Prefeitura
+ * no Flickr. Itens sem `imagemUrl` podem receber foto pelo painel; o script não apaga a
+ * foto colocada pelo painel ao rodar de novo.
  */
-const itensPit = [
+const itensPit: {
+  id: string;
+  nome: string;
+  categoria: string;
+  descricao: string;
+  localizacao: string;
+  imagemUrl?: string;
+}[] = [
   {
     id: demoId(61),
     nome: 'Morro do Cruzeiro',
+    imagemUrl: 'https://live.staticflickr.com/65535/55606620752_663a67346a_h.jpg',
     categoria: 'Atração Natural',
     descricao:
       'Morro no meio da cidade, muito procurado para ver o pôr do sol. Aberto 24 horas, sem estrutura no local.',
@@ -166,6 +175,7 @@ const itensPit = [
   {
     id: demoId(62),
     nome: 'Museu Histórico Delfim Moreira',
+    imagemUrl: 'https://live.staticflickr.com/65535/55607646886_8919ba1f4a_h.jpg',
     categoria: 'Museu / Cultura',
     descricao:
       'Museu sobre a história de Santa Rita do Sapucaí. Segunda a sexta, das 8h30 às 16h30; sábado com agendamento (35 3473-1071).',
@@ -182,6 +192,7 @@ const itensPit = [
   {
     id: demoId(64),
     nome: 'Instituições do Vale da Eletrônica',
+    imagemUrl: 'https://live.staticflickr.com/65535/55607648756_dbfdac0444_z.jpg',
     categoria: 'Museu / Cultura',
     descricao:
       'ETE FMC, Inatel e FAI, as escolas que deram origem ao Vale da Eletrônica. Visitas com agendamento em cada instituição.',
@@ -198,6 +209,7 @@ const itensPit = [
   {
     id: demoId(66),
     nome: 'Mercado Municipal Benedito Pereira dos Reis',
+    imagemUrl: 'https://live.staticflickr.com/65535/55607775558_e00eb3d3c7_h.jpg',
     categoria: 'Gastronomia',
     descricao:
       'Conhecido pelo pastel e pela linguiça artesanal. Segunda a sábado, das 7h às 18h; domingo, das 7h às 12h.',
@@ -206,6 +218,7 @@ const itensPit = [
   {
     id: demoId(67),
     nome: 'Feira Livre Municipal',
+    imagemUrl: 'https://live.staticflickr.com/65535/55608052600_39eed4035f_c.jpg',
     categoria: 'Gastronomia',
     descricao: 'Feira de produtores locais aos domingos, das 8h às 12h.',
     localizacao: 'Alameda José Cleto Duarte - Centro',
@@ -213,6 +226,7 @@ const itensPit = [
   {
     id: demoId(68),
     nome: 'Campão',
+    imagemUrl: 'https://live.staticflickr.com/65535/55607650196_a473f19a78_h.jpg',
     categoria: 'Parque Urbano',
     descricao:
       'Grande área aberta onde as pessoas caminham, correm, andam de bicicleta e de patins e jogam vôlei. Recebe shows e a festa de Santa Rita.',
