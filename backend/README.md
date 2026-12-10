@@ -32,6 +32,7 @@ npm run db:demo      # cria os dados de demonstracao (numeros ficticios)
 npm run db:demo:remover # apaga somente os dados de demonstracao
 
 ```
+
 ## Dados de demonstração
 
 Sem cadastros, as páginas públicas ficam vazias, porque o site mostra apenas dados
