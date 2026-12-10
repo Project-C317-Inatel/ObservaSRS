@@ -6,6 +6,7 @@ import {
   cadastrar,
   consultar,
   editar,
+  excluir,
   listar,
 } from './registro-indicador.controller.js';
 
@@ -18,6 +19,7 @@ registroIndicadorRoutes.use(
 );
 registroIndicadorRoutes.post('/admin/registros-indicadores', cadastrar);
 registroIndicadorRoutes.patch('/admin/registros-indicadores/:id', editar);
+registroIndicadorRoutes.delete('/admin/registros-indicadores/:id', excluir);
 registroIndicadorRoutes.patch('/admin/registros-indicadores/:id/publicacao', alterarPublicacao);
 registroIndicadorRoutes.get('/admin/registros-indicadores', listar);
 registroIndicadorRoutes.get('/admin/registros-indicadores/:id', consultar);

@@ -65,8 +65,10 @@ async function executarSuite() {
       OBSERVASRS_TEST_STORAGE_DIR: pastaPdf,
     };
     const prismaCli = 'node_modules/prisma/build/index.js';
-    if (executar(prismaCli, ['generate'], ambiente) !== 0) return 1;
-    if (executar(prismaCli, ['migrate', 'deploy'], ambiente) !== 0) return 1;
+    if (executar(prismaCli, ['generate', '--config', 'prisma7.config.ts'], ambiente) !== 0)
+      return 1;
+    if (executar(prismaCli, ['migrate', 'deploy', '--config', 'prisma7.config.ts'], ambiente) !== 0)
+      return 1;
     return executar('node_modules/vitest/vitest.mjs', ['run'], ambiente);
   } finally {
     try {

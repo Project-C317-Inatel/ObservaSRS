@@ -35,6 +35,7 @@ export interface SecondaryCard {
   label: string;
   value: number | null;
   unit?: string;
+  referencePeriod?: string;
 }
 
 export interface IndicatorOptions {

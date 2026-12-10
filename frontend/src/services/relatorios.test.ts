@@ -3,7 +3,9 @@ import { api } from './api';
 import {
   alterarPublicacaoRelatorio,
   criarRelatorio,
+  editarRelatorio,
   listarRelatorios,
+  listarRelatoriosAdmin,
   resolverUrlDownload,
   uploadRelatorio,
 } from './relatorios';
@@ -51,6 +53,18 @@ describe('PDFs alinhados ao Swagger', () => {
     });
     expect(api.patch).toHaveBeenNthCalledWith(2, '/admin/relatorios/id/publicacao', {
       publicado: false,
+    });
+  });
+  it('consulta rascunhos pela lista administrativa paginada', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce(pagina('relatorios', []));
+    expect(await listarRelatoriosAdmin()).toEqual({ relatorios: [] });
+    expect(api.get).toHaveBeenCalledWith('/admin/relatorios?pagina=1&limite=100');
+  });
+  it('edita os metadados e permite limpar a descricao', async () => {
+    await editarRelatorio('id', { titulo: 'Título revisado', descricao: null });
+    expect(api.patch).toHaveBeenCalledWith('/admin/relatorios/id', {
+      titulo: 'Título revisado',
+      descricao: null,
     });
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,22 +7,8 @@ import {
   listAccessRequests,
   rejectAccessRequest,
 } from '../../services/admin';
-import type { AdminSessionStatus } from '../../hooks/useAdminSession';
 import type { AccessRequest } from '../../types';
-import { AdminPage } from './AdminPage';
-
-const session = {
-  status: 'authenticated' as AdminSessionStatus,
-  user: {
-    id: 'admin-1',
-    nome: 'Maria Silva',
-    email: 'maria@example.com',
-    papel: 'SUPER_ADMIN' as const,
-    status: 'APROVADO' as const,
-  },
-  error: null,
-  logout: vi.fn(),
-};
+import { AccessRequestsPage } from './AccessRequestsPage';
 
 const request: AccessRequest = {
   id: 'request-1',
@@ -37,20 +23,15 @@ const request: AccessRequest = {
   atualizadoEm: '2026-10-14T12:00:00.000Z',
 };
 
-vi.mock('../../hooks/useAdminSession', () => ({
-  useAdminSession: () => session,
-}));
-
 vi.mock('../../services/admin', () => ({
   approveAccessRequest: vi.fn(),
   listAccessRequests: vi.fn(),
   rejectAccessRequest: vi.fn(),
 }));
 
-describe('AdminPage', () => {
+describe('AccessRequestsPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    session.status = 'authenticated';
     vi.mocked(listAccessRequests).mockResolvedValue({ solicitacoes: [request] });
     vi.mocked(approveAccessRequest).mockResolvedValue({
       message: 'Solicitação aprovada.',
@@ -68,7 +49,7 @@ describe('AdminPage', () => {
 
   it('carrega solicitações pendentes e permite visualizar os detalhes', async () => {
     const user = userEvent.setup();
-    render(<AdminPage onLogout={vi.fn()} onUnauthenticated={vi.fn()} />);
+    render(<AccessRequestsPage />);
 
     expect(await screen.findByText('João Silva')).toBeInTheDocument();
     expect(listAccessRequests).toHaveBeenCalledWith('PENDENTE');
@@ -81,7 +62,7 @@ describe('AdminPage', () => {
 
   it('filtra solicitações pelo status selecionado', async () => {
     const user = userEvent.setup();
-    render(<AdminPage onLogout={vi.fn()} onUnauthenticated={vi.fn()} />);
+    render(<AccessRequestsPage />);
 
     await screen.findByText('João Silva');
     await user.selectOptions(screen.getByLabelText('Status'), 'APROVADO');
@@ -91,7 +72,7 @@ describe('AdminPage', () => {
 
   it('lista todas as solicitações sem enviar um status para a API', async () => {
     const user = userEvent.setup();
-    render(<AdminPage onLogout={vi.fn()} onUnauthenticated={vi.fn()} />);
+    render(<AccessRequestsPage />);
 
     await screen.findByText('João Silva');
     await user.selectOptions(screen.getByLabelText('Status'), 'TODOS');
@@ -99,47 +80,57 @@ describe('AdminPage', () => {
     await waitFor(() => expect(listAccessRequests).toHaveBeenLastCalledWith(undefined));
   });
 
-  it('confirma e aprova uma solicitação pendente', async () => {
+  it('confirma na caixa de diálogo e aprova uma solicitação pendente', async () => {
     const user = userEvent.setup();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    render(<AdminPage onLogout={vi.fn()} onUnauthenticated={vi.fn()} />);
+    render(<AccessRequestsPage />);
 
     await screen.findByText('João Silva');
     await user.click(screen.getByRole('button', { name: 'Aprovar' }));
 
+    const dialog = screen.getByRole('alertdialog', { name: 'Aprovar solicitação' });
+    expect(dialog).toHaveAccessibleDescription('Deseja aprovar a solicitação de João Silva?');
+    await user.click(within(dialog).getByRole('button', { name: 'Aprovar' }));
+
     await waitFor(() => expect(approveAccessRequest).toHaveBeenCalledWith('request-1'));
-    expect(window.confirm).toHaveBeenCalledWith('Deseja aprovar a solicitação de João Silva?');
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
 
-  it('confirma e rejeita uma solicitação pendente', async () => {
+  it('confirma na caixa de diálogo e rejeita uma solicitação pendente', async () => {
     const user = userEvent.setup();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    render(<AdminPage onLogout={vi.fn()} onUnauthenticated={vi.fn()} />);
+    render(<AccessRequestsPage />);
 
     await screen.findByText('João Silva');
     await user.click(screen.getByRole('button', { name: 'Rejeitar' }));
 
+    const dialog = screen.getByRole('alertdialog', { name: 'Rejeitar solicitação' });
+    expect(dialog).toHaveAccessibleDescription('Deseja rejeitar a solicitação de João Silva?');
+    await user.click(within(dialog).getByRole('button', { name: 'Rejeitar' }));
+
     await waitFor(() => expect(rejectAccessRequest).toHaveBeenCalledWith('request-1'));
-    expect(window.confirm).toHaveBeenCalledWith('Deseja rejeitar a solicitação de João Silva?');
   });
 
   it('não executa a ação quando a confirmação é cancelada', async () => {
     const user = userEvent.setup();
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
-    render(<AdminPage onLogout={vi.fn()} onUnauthenticated={vi.fn()} />);
+    render(<AccessRequestsPage />);
 
     await screen.findByText('João Silva');
     await user.click(screen.getByRole('button', { name: 'Aprovar' }));
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
 
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
     expect(approveAccessRequest).not.toHaveBeenCalled();
     expect(rejectAccessRequest).not.toHaveBeenCalled();
   });
 
-  it('solicita redirecionamento quando a sessão não está autenticada', async () => {
-    const onUnauthenticated = vi.fn();
-    session.status = 'unauthenticated';
-    render(<AdminPage onLogout={vi.fn()} onUnauthenticated={onUnauthenticated} />);
+  it('mostra o erro e permite tentar carregar de novo', async () => {
+    const user = userEvent.setup();
+    vi.mocked(listAccessRequests).mockRejectedValueOnce(new Error('Servidor indisponível.'));
+    render(<AccessRequestsPage />);
 
-    await waitFor(() => expect(onUnauthenticated).toHaveBeenCalledOnce());
+    expect(await screen.findByRole('alert')).toHaveTextContent('Servidor indisponível.');
+    await user.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+
+    expect(await screen.findByText('João Silva')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

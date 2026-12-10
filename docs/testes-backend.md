@@ -3,27 +3,48 @@
 A suíte verifica as regras de validação e de acesso, a persistência no PostgreSQL e
 os principais fluxos HTTP da API. Os testes usam contas, cadastros e PDFs fictícios.
 
-## Resultado da execução
+## Verificação após integração com a main
+
+Em 10/12/2026, a execução completa passou nos **125 testes**, distribuídos em 12 arquivos,
+com **0 falhas e 0 ignorados**. O Vitest registrou **14,51 segundos**, além da preparação
+do banco temporário e da aplicação das sete migrações.
+
+Os **41 cenários originais** da pirâmide foram preservados. A suíte completa também
+inclui os **53 testes do chat**, **8 de segurança HTTP** e **23 de exclusão de cadastros**
+que já estavam na `main`. Esses 84 cenários adicionais usam persistência ou provedor
+simulados e não exigem PostgreSQL.
+
+| Grupo                                          | Aprovados | Falhas | Ignorados |
+| ---------------------------------------------- | --------: | -----: | --------: |
+| Sem PostgreSQL (25 originais + 84 posteriores) |       109 |      0 |         0 |
+| Integração com PostgreSQL                      |        11 |      0 |         0 |
+| Ponta a ponta (E2E da API)                     |         5 |      0 |         0 |
+| **Total atual**                                |   **125** |  **0** |     **0** |
+
+Os números da entrega original e sua distribuição estão preservados abaixo.
+O relatório HTML único reúne todos os cenários da execução atual.
+
+## Resultado da entrega original
 
 Em 10/11/2026, a suíte completa passou nos **41 testes**, distribuídos em nove
 arquivos. O Vitest registrou **22,63 segundos** para a execução, além do tempo de
 preparação do banco. As sete migrações foram aplicadas em um banco temporário vazio.
 
-| Camada | Aprovados | Falhas | Ignorados |
-| --- | ---: | ---: | ---: |
-| Base sem PostgreSQL | 25 | 0 | 0 |
-| Integração | 11 | 0 | 0 |
-| Ponta a ponta (E2E) | 5 | 0 | 0 |
-| **Total** | **41** | **0** | **0** |
+| Camada              | Aprovados | Falhas | Ignorados |
+| ------------------- | --------: | -----: | --------: |
+| Base sem PostgreSQL |        25 |      0 |         0 |
+| Integração          |        11 |      0 |         0 |
+| Ponta a ponta (E2E) |         5 |      0 |         0 |
+| **Total**           |    **41** |  **0** |     **0** |
 
 ## Escopo
 
-| Camada | Casos | O que foi verificado |
-| --- | ---: | --- |
-| Base sem PostgreSQL | 25 | 20 testes unitários de validação, JWT, datas, decimais, edição parcial, coletas, PIT e PDFs. Inclui também os 5 testes de login existentes, que passam pelas rotas HTTP com persistência simulada. |
-| Integração | 11 | Serviços com Prisma e PostgreSQL reais. Um cenário também verifica a gravação e a substituição do PDF no sistema de arquivos. |
-| Ponta a ponta (E2E) | 5 | Requisições HTTP à aplicação Express com PostgreSQL, cookies e armazenamento de PDFs reais no ambiente de teste. |
-| **Total** | **41** | |
+| Camada              |  Casos | O que foi verificado                                                                                                                                                                               |
+| ------------------- | -----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base sem PostgreSQL |     25 | 20 testes unitários de validação, JWT, datas, decimais, edição parcial, coletas, PIT e PDFs. Inclui também os 5 testes de login existentes, que passam pelas rotas HTTP com persistência simulada. |
+| Integração          |     11 | Serviços com Prisma e PostgreSQL reais. Um cenário também verifica a gravação e a substituição do PDF no sistema de arquivos.                                                                      |
+| Ponta a ponta (E2E) |      5 | Requisições HTTP à aplicação Express com PostgreSQL, cookies e armazenamento de PDFs reais no ambiente de teste.                                                                                   |
+| **Total**           | **41** |                                                                                                                                                                                                    |
 
 ### Casos de integração
 
@@ -71,6 +92,6 @@ As próprias suítes preparam os dados. Ao terminar, o script remove o banco e a
 que criou, inclusive quando há falhas nos testes.
 
 Abra `backend/reports/teste/index.html` no navegador para ver o resultado
-e a duração de cada um dos 41 casos.
+e a duração de todos os casos.
 O arquivo `resultados.json` contém os mesmos resultados em formato para automação.
-Para verificar só os 25 casos da base, execute `npm test` e consulte o terminal.
+Para verificar os 109 casos sem PostgreSQL, execute `npm test` e consulte o terminal.

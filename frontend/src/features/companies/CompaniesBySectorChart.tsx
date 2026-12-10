@@ -10,7 +10,7 @@ import {
   type BarShapeProps,
 } from 'recharts';
 
-import { COMPANIES_BY_SECTOR, totalCompanies, type CompaniesBySector } from './data';
+import { totalCompanies, type CompaniesBySector } from './data';
 
 export interface CompaniesBySectorChartProps {
   data?: readonly CompaniesBySector[];
@@ -30,9 +30,48 @@ const CORES = [
 const COR_GRADE = '#e2e8f0'; // slate-200
 const COR_TEXTO = '#475569'; // slate-600
 
-export function CompaniesBySectorChart({
-  data = COMPANIES_BY_SECTOR,
-}: CompaniesBySectorChartProps) {
+export function CompaniesBySectorChart({ data: explicitData }: CompaniesBySectorChartProps) {
+  const [records, setRecords] = useState<RegistroIndicador[]>([]);
+  const [loading, setLoading] = useState(explicitData === undefined);
+  const [error, setError] = useState<string | null>(null);
+  const [source, setSource] = useState('');
+  useEffect(() => {
+    if (explicitData !== undefined) return;
+    let cancelled = false;
+    void listarRegistrosPublicados()
+      .then((response) => {
+        if (!cancelled) setRecords(response.registros);
+      })
+      .catch((cause) => {
+        if (!cancelled)
+          setError(cause instanceof Error ? cause.message : 'Não foi possível carregar os dados.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [explicitData]);
+  const candidates = records.filter((item) => codigoVisual(item.indicador.nome) === 'empresas');
+  const sources = [...new Map(candidates.map((item) => [item.fonteId, item.fonte])).values()];
+  const selectedSource = sources.some((item) => item.id === source)
+    ? source
+    : sources.length === 1
+      ? sources[0]!.id
+      : '';
+  let data = explicitData ?? [];
+  let period: string | null = null;
+  let seriesError: string | null = null;
+  if (explicitData === undefined && selectedSource) {
+    try {
+      const derived = companySeries(records, selectedSource);
+      data = derived.data;
+      period = derived.period;
+    } catch (cause) {
+      seriesError = cause instanceof Error ? cause.message : 'Dados inconsistentes.';
+    }
+  }
   const resumo = data
     .map((item) => `${item.setor}: ${numberFormat.format(item.quantidade)}`)
     .join('; ');
@@ -47,11 +86,45 @@ export function CompaniesBySectorChart({
           Empresas por setor
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          {numberFormat.format(totalCompanies(data))} empresas com Cadastur ativo.
+          {data.length > 0
+            ? `${numberFormat.format(totalCompanies(data))} empresas registradas nos dados publicados.`
+            : 'Valores de empresas publicados pela equipe, separados por setor.'}
+          {period ? ` Referência: ${formatPeriod(period)}.` : ''}
         </p>
+        {sources.length > 1 && (
+          <label className="mt-4 block text-sm font-medium">
+            Fonte do gráfico de empresas
+            <select
+              className="mt-1 block rounded-lg border border-slate-300 bg-white p-2"
+              value={selectedSource}
+              onChange={(event) => setSource(event.target.value)}
+            >
+              <option value="">Selecione uma fonte</option>
+              {sources.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
-        {data.length === 0 ? (
-          <p className="mt-6 text-center text-slate-600">Nenhuma empresa cadastrada.</p>
+        {loading && explicitData === undefined ? (
+          <p role="status" className="mt-6 text-slate-600">
+            Carregando empresas por setor...
+          </p>
+        ) : error || seriesError ? (
+          <p role="alert" className="mt-6 text-rose-800">
+            {error ?? seriesError}
+          </p>
+        ) : sources.length > 1 && !selectedSource ? (
+          <p role="status" className="mt-6 text-slate-600">
+            Selecione uma fonte para consultar os setores no mesmo período de referência.
+          </p>
+        ) : data.length === 0 ? (
+          <p className="mt-6 text-center text-slate-600">
+            Nenhum dado publicado de empresas por setor.
+          </p>
         ) : (
           <div
             className="mt-6 h-80 w-full"
@@ -94,3 +167,9 @@ export function CompaniesBySectorChart({
     </section>
   );
 }
+import { useEffect, useState } from 'react';
+import { listarRegistrosPublicados } from '../../services/indicadores';
+import { codigoVisual } from '../../shared/metricas';
+import type { RegistroIndicador } from '../../types';
+import { companySeries } from './data';
+import { formatPeriod } from '../indicators/format';

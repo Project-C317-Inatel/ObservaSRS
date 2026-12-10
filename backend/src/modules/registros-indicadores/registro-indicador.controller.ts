@@ -12,6 +12,7 @@ import {
   buscarRegistroIndicador,
   cadastrarRegistroIndicador,
   editarRegistroIndicador,
+  excluirRegistroIndicador,
   listarRegistrosIndicadores,
 } from './registro-indicador.service.js';
 
@@ -69,4 +70,10 @@ export const consultar: RequestHandler = async (request, response) => {
   const registro = await buscarRegistroIndicador(id);
 
   response.status(200).json({ registro: apresentarRegistro(registro) });
+};
+
+export const excluir: RequestHandler = async (request, response) => {
+  const { id } = registroIndicadorIdSchema.parse(request.params);
+  await excluirRegistroIndicador(id);
+  response.status(204).send();
 };

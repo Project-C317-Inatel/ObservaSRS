@@ -21,7 +21,7 @@ npm start            # executa o build gerado
 npm run typecheck    # verifica os tipos TypeScript
 npm run lint         # verifica a qualidade do codigo
 npm run format:check # verifica a formatacao
-npm test             # executa os 25 testes da base sem PostgreSQL
+npm test             # executa os testes sem PostgreSQL
 npm run test:all     # executa as tres camadas com PostgreSQL local
 npm run test:watch   # reexecuta os testes ao alterar arquivos
 npm run db:setup     # aplica migrations e cria o super administrador inicial
@@ -32,11 +32,52 @@ npm run db:studio    # abre a interface visual do Prisma
 
 ## Testes automatizados
 
-`npm test` exibe os resultados da suíte rápida no terminal. A suíte completa usa um
-PostgreSQL local com permissão `CREATEDB` e gera `reports/teste/index.html`.
+`npm test` executa os testes que não exigem PostgreSQL: autenticação com persistência
+simulada, regras unitárias, chat com Gemini simulado, segurança e exclusão de cadastros.
+Vitest executa os cenários e Supertest envia as requisições à aplicação Express.
 
-As instruções e os resultados da entrega estão no [relatório de testes do backend](../docs/testes-backend.md).
+`npm run test:all` inclui também os testes de integração e os fluxos HTTP E2E, com
+Prisma, PostgreSQL e armazenamento de PDFs reais em um ambiente temporário.
+O PostgreSQL local deve permitir a conexão ao banco `postgres` e a criação de bancos
+(`CREATEDB`). O banco da aplicação e seus arquivos não são alterados.
+
+A suíte original da pirâmide tem 41 cenários. A execução completa também inclui os
+testes de chat, segurança e exclusão adicionados posteriormente à `main`.
+
+O relatório HTML único da execução completa fica em `reports/teste/index.html`.
+Para acompanhar alterações sem banco, use `npm run test:watch`.
+
+Os requisitos, cenários e resultados estão no [relatório de testes do backend](../docs/testes-backend.md).
 Os cinco cenários iniciais de autenticação estão detalhados em [Testes de login](../docs/testes-login.md).
+
+## Proteções contra abuso
+
+A API limita o total de requisições por IP, além dos limites específicos de login,
+solicitação de conta, coleta e chat. O chatbot permite uma tarefa simultânea por IP e
+três no total. JSON inválido ou excessivo recebe `400` ou `413` antes dos serviços.
+
+Os valores, as configurações de proxy e as limitações dessas proteções estão em
+[docs/seguranca-api.md](../docs/seguranca-api.md).
+
+## Chat de navegação
+
+`POST /chat` é público e retorna orientações sobre as telas e os processos do ObservaSRS,
+incluindo primeiro acesso, pesquisa de dados, cadastro de empresa e envio de coleta.
+Perguntas amplas recebem sugestões conforme o objetivo do visitante; dúvidas ambíguas
+recebem esclarecimento. O histórico permite orientar continuações da conversa.
+Operações administrativas ficam fora do escopo do assistente.
+Frases sociais comuns, como “obrigado” e “não gostei do serviço”, recebem respostas
+prontas sem chamar o Gemini. O próximo passo usa a etapa informada na conversa;
+sem contexto, o assistente pergunta onde o visitante está.
+Configure `GEMINI_API_KEY` no `.env` do backend e reinicie a API. Sem a chave, perguntas
+que precisam do Gemini retornam `503`; frases sociais prontas e os demais módulos continuam disponíveis.
+
+No Swagger, abra **Assistente de navegação**, selecione `POST /chat` e envie
+`{"mensagem":"Onde vejo os indicadores?","historico":[]}`. O limite é de 20 mensagens
+por minuto por IP. Assuntos fora do site recebem a recusa padrão.
+
+Configuração, exemplos, limites e tratamento dos dados estão em
+[docs/chat-navegacao.md](../docs/chat-navegacao.md).
 
 ## Endpoint inicial
 

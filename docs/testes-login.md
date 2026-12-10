@@ -38,7 +38,7 @@ sao verificadas dentro do respectivo teste.
 
 ## Relatorio HTML
 
-Os cinco cenários de login aparecem no relatório dos 41 testes. Gere o relatório com
+Os cinco cenários de login aparecem no relatório completo do backend. Gere o relatório com
 `npm run test:all` e abra o arquivo no navegador:
 
 ```text

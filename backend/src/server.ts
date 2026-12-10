@@ -6,6 +6,11 @@ const server = app.listen(env.PORT, () => {
   console.log(`ObservaSRS API executando em http://localhost:${env.PORT}`);
 });
 
+// Limites para receber cabeçalhos e corpo, inclusive em conexões lentas.
+server.headersTimeout = 10_000;
+server.requestTimeout = 60_000;
+server.keepAliveTimeout = 5_000;
+
 async function shutdown(signal: string): Promise<void> {
   console.log(`Recebido ${signal}. Encerrando a API...`);
 

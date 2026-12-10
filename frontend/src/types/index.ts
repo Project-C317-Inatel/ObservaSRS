@@ -2,6 +2,10 @@ export type {
   AccessRequest,
   ApiError,
   ApiUser,
+  ChatAuthor,
+  ChatHistoryItem,
+  ChatRequest,
+  ChatResponse,
   ColetaAdminItem,
   ColetaAutonomaRequest,
   ColetaAutonomaResponse,
@@ -42,6 +46,7 @@ export type {
   StatusResponse,
   UpdatePitItemRequest,
   UpdateRegistroRequest,
+  UpdateReportRequest,
   UserRole,
 } from './api';
 export type {

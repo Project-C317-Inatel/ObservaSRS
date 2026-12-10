@@ -1,5 +1,9 @@
 import { api } from './api';
-import type { LoginRequest, LoginResponse } from '../types';
+import type { LoginRequest, LoginResponse, RegisterRequest, RegisterResponse } from '../types';
+
+export function register(data: RegisterRequest): Promise<RegisterResponse> {
+  return api.post<RegisterResponse>('/auth/registro', data);
+}
 
 export async function login(data: LoginRequest): Promise<LoginResponse> {
   const response = await api.post<unknown>('/auth/login', data);

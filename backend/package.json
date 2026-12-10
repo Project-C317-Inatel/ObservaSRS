@@ -21,6 +21,9 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:setup": "prisma generate && prisma migrate deploy && prisma db seed",
+    "db:e2e:deploy": "prisma migrate deploy --config prisma-e2e.config.ts",
+    "db:e2e:seed": "prisma db seed --config prisma-e2e.config.ts",
+    "db:e2e:setup": "prisma generate && prisma migrate deploy --config prisma-e2e.config.ts && prisma db seed --config prisma-e2e.config.ts",
     "db:studio": "prisma studio"
   },
   "engines": {
@@ -33,6 +36,11 @@
     "api"
   ],
   "license": "UNLICENSED",
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
+  },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",

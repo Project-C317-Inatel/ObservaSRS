@@ -18,6 +18,7 @@ npm run preview      # serve o build gerado
 npm run typecheck    # verifica os tipos TypeScript
 npm run lint         # verifica a qualidade do código
 npm run format:check # verifica a formatação
+npm test             # executa os testes automatizados com Vitest
 ```
 
 ## Estrutura
@@ -92,10 +93,53 @@ devem ser promovidos ao estado global sem essa necessidade.
 
 ## Integração com a API
 
+O painel inclui setores, indicadores, fontes, registros, estabelecimentos, coletas, PIT e
+relatórios. As solicitações e a gestão das contas aprovadas são exclusivas do super administrador.
+O formulário de solicitação de conta fica disponível pelo link no login.
+
+As listas acima dos formulários de cadastro mostram até três linhas por vez, com rolagem
+e cabeçalho fixo quando houver mais itens. A busca considera a lista completa.
+Setores, indicadores, fontes e registros possuem **Excluir**, com confirmação de remoção
+definitiva. Setores com indicadores e indicadores ou fontes com registros não podem ser
+excluídos; a API explica o vínculo que precisa ser removido ou transferido. Não há exclusão
+em cascata. Excluir um registro publicado também retira seu valor dos gráficos e destaques.
+Para manter o histórico, use a desativação de setores/indicadores ou a despublicação do registro.
+
+Com a sessão ativa, o cabeçalho público mostra a conta. No menu da conta aparecem nome,
+e-mail, perfil, **Painel administrativo** e **Sair**. Em telas pequenas, o botão com a inicial
+fica ao lado de **Menu**. **Voltar ao site** no painel mantém o login; somente **Sair** encerra
+a sessão. Abrir o login com uma sessão administrativa válida leva diretamente ao painel.
+
+Os gráficos usam registros publicados, com seleção de indicador, fonte, setor, ano e mês,
+além de uma tabela para conferir os valores. O gráfico de empresas não usa números fixos.
+O resumo mensal de coletas mostra dados aprovados e publicados de locais ativos.
+Com mocks desativados, erros da API são exibidos também no desenvolvimento.
+
 Os contratos e exemplos atuais estao em
 [docs/integracao-frontend-api.md](../docs/integracao-frontend-api.md).
 Os servicos de indicadores, PIT e relatorios reunem as paginas da API antes de alimentar
 as telas. Cadastro, envio do PDF e publicacao de relatorios sao operacoes separadas.
+
+### Gestão de relatórios pelo site
+
+Com o PostgreSQL, o backend e o frontend em execução, entre em **Login SMCELT** com uma
+conta ADMIN ou SUPER_ADMIN aprovada e ativa. No painel, abra **Relatórios**:
+
+1. Preencha título, tipo, período de referência e descrição opcional e clique em **Criar rascunho**.
+2. Selecione um PDF válido de até 10 MB e clique em **Enviar PDF**. Se o envio falhar,
+   o rascunho permanece salvo; use **Gerenciar** para retomá-lo.
+3. Use **Baixar PDF para conferir** antes de disponibilizar o documento.
+4. Clique em **Publicar relatório** e confirme. **Ver relatórios públicos** leva à seção
+   em que qualquer visitante pode usar **Baixar PDF**, sem login.
+5. Para retirar o documento do site, use **Despublicar relatório** e confirme. O cadastro e
+   o arquivo permanecem na área administrativa. PDFs já baixados não são apagados.
+
+**Gerenciar** também permite editar os dados. Para substituir o PDF, despublique primeiro,
+envie o novo arquivo e publique novamente. O site disponibiliza documentos enviados pela
+equipe; não gera automaticamente o conteúdo do PDF.
+
+A tela usa `/admin/relatorios` no frontend e os endpoints existentes da API, com cookie
+de sessão. Não é necessário usar o Swagger nem ativar dados simulados para esse fluxo.
 
 `HeroSection`, `PitPage` e `ReportsSection` aceitam dados explicitos pelas props opcionais
 `metrics`, `items` e `reports`, respectivamente. Quando fornecidas, inclusive como listas
@@ -118,12 +162,29 @@ Os serviços são separados por domínio:
 
 - `src/services/auth.ts`: login, sessão atual e logout;
 - `src/services/admin.ts`: listagem, aprovação e rejeição de solicitações;
+- `src/services/cadastros.ts`: setores, indicadores, fontes e estabelecimentos;
 - `src/services/status.ts`: verificação de disponibilidade da API.
 - `src/services/indicadores.ts`: setores, indicadores, registros publicos e destaques derivados;
 - `src/services/registros.ts`: cadastro, edicao e publicacao administrativa de registros;
 - `src/services/pit.ts`: leitura publica, cadastro, edicao e ativacao do inventario;
 - `src/services/relatorios.ts`: leitura publica, cadastro, upload de PDF e publicacao;
 - `src/services/coleta.ts`: envio publico, consulta administrativa, avaliacao e publicacao.
+- `src/services/chat.ts`: orientações de navegação pelo endpoint público `POST /chat`.
+
+O chat do mascote usa a mesma `VITE_API_URL`. Configure a chave Gemini somente no backend
+e mantenha `VITE_USE_MOCKS` desabilitado para usar a integração real. As orientações são
+restritas às páginas e aos processos públicos do site, incluindo primeiro acesso,
+pesquisa de dados, cadastro de empresa e envio de coleta. O histórico ajuda a entender
+continuações e esclarecer o objetivo do visitante. Operações administrativas ficam fora do escopo.
+O chat não consulta estatísticas nem executa ações.
+Nas respostas, os nomes das páginas ficam destacados e clicáveis, sem exibir caminhos como
+`/coleta`. Os links internos preservam a conversa entre páginas públicas; os botões de acesso
+aos portais Cadastur/FNRH abrem uma nova aba. Os destinos são definidos em `ChatResponse.tsx`;
+o texto recebido não é interpretado como HTML ou Markdown.
+Erros de conexão são exibidos no chat, sem ativar automaticamente respostas simuladas.
+O servidor de desenvolvimento usa a porta fixa 5173, correspondente ao CORS local da API.
+Se a porta já estiver ocupada, use a instância existente ou encerre-a antes de iniciar outra.
+Veja [configuração e exemplos](../docs/chat-navegacao.md).
 
 Erros `401`, `403`, `404`, `409`, respostas `5xx` e falhas de rede recebem mensagens adequadas
 para a interface. Os componentes devem chamar esses serviços, em vez de usar `fetch` diretamente.

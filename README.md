@@ -63,6 +63,12 @@ evitando que o desenvolvimento do frontend e do backend interfiram um no outro.
 
 ## Backend
 
+O assistente de navegação usa `POST /chat` com Gemini. Veja a
+[configuração e os exemplos do chat](docs/chat-navegacao.md).
+
+Os limites de requisições, proteção de chamadas simultâneas e configurações de segurança
+estão em [Proteções da API](docs/seguranca-api.md).
+
 ### Requisitos
 
 - Node.js 22 ou superior (22.12 ou superior para os testes)
@@ -123,8 +129,8 @@ npm ci
 npm run test:all
 ```
 
-`npm run test:all` usa um PostgreSQL local e roda os 41 testes. Para uma verificação rápida,
-`npm test` roda os 25 testes da base sem PostgreSQL e exibe os resultados no terminal.
+`npm run test:all` usa um PostgreSQL local e executa os 125 testes, incluindo os 41 cenários originais da pirâmide.
+`npm test` executa os 109 testes sem PostgreSQL, incluindo chat, segurança e exclusão, e exibe os resultados no terminal.
 
 O relatório HTML da suíte completa é gerado em `backend/reports/teste/index.html`.
 

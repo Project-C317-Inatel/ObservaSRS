@@ -1,6 +1,10 @@
 import type { FormEvent } from 'react';
 
-import { useColetaAutonomaForm, formatarCnpj } from '../../hooks/useColetaAutonomaForm';
+import {
+  useColetaAutonomaForm,
+  formatarCnpj,
+  obterMesAtualIso,
+} from '../../hooks/useColetaAutonomaForm';
 import { Button } from '../ui/Button';
 
 export interface ColetaAutonomaFormProps {
@@ -39,6 +43,7 @@ export function ColetaAutonomaForm({
           <input
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-slate-900 outline-none transition focus:border-brand-purple focus:ring-2 focus:ring-brand-purple/20"
             id="nomeEstabelecimento"
+            maxLength={150}
             name="nomeEstabelecimento"
             type="text"
             value={values.nomeEstabelecimento}
@@ -70,8 +75,8 @@ export function ColetaAutonomaForm({
             aria-describedby={errors.cnpjCadastur ? 'cnpjCadastur-error' : undefined}
             aria-invalid={Boolean(errors.cnpjCadastur)}
             disabled={isLoading}
-            placeholder="00.000.000/0001-00"
-            maxLength={18}
+            placeholder="CNPJ ou Cadastur"
+            maxLength={30}
           />
           {errors.cnpjCadastur ? (
             <p className="mt-1 text-sm text-red-600" id="cnpjCadastur-error">
@@ -90,6 +95,7 @@ export function ColetaAutonomaForm({
             id="periodoReferencia"
             name="periodoReferencia"
             type="month"
+            max={obterMesAtualIso()}
             value={values.periodoReferencia}
             onChange={(event) => updateField('periodoReferencia', event.target.value)}
             aria-describedby={errors.periodoReferencia ? 'periodoReferencia-error' : undefined}
@@ -114,11 +120,12 @@ export function ColetaAutonomaForm({
             name="leitosOcupados"
             type="number"
             min={0}
+            max={2147483647}
             step={1}
-            value={values.leitosOcupados === 0 ? '' : values.leitosOcupados}
+            value={values.leitosOcupados === null ? '' : values.leitosOcupados}
             onChange={(event) => {
               const val = event.target.value;
-              updateField('leitosOcupados', val === '' ? 0 : parseInt(val, 10));
+              updateField('leitosOcupados', val === '' ? null : Number(val));
             }}
             aria-describedby={errors.leitosOcupados ? 'leitosOcupados-error' : undefined}
             aria-invalid={Boolean(errors.leitosOcupados)}

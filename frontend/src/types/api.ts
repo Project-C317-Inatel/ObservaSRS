@@ -231,6 +231,10 @@ export interface AdminReport extends Omit<CreateReportRequest, 'descricao'> {
   publicadoEm: string | null;
 }
 
+export type UpdateReportRequest = Partial<Omit<CreateReportRequest, 'descricao'>> & {
+  descricao?: string | null;
+};
+
 export interface ReportResponse {
   message: string;
   relatorio: AdminReport;
@@ -283,4 +287,25 @@ export interface AdminPitItem extends PitItem {
 export interface PitItemResponse {
   message: string;
   item: AdminPitItem;
+}
+
+/** Quem escreveu cada mensagem do chat. */
+export type ChatAuthor = 'usuario' | 'assistente';
+
+export interface ChatHistoryItem {
+  papel: ChatAuthor;
+  texto: string;
+}
+
+/**
+ * Contrato do chat combinado com o backend (POST /chat).
+ * `historico` leva as últimas mensagens para a IA manter o contexto da conversa.
+ */
+export interface ChatRequest {
+  mensagem: string;
+  historico: ChatHistoryItem[];
+}
+
+export interface ChatResponse {
+  resposta: string;
 }

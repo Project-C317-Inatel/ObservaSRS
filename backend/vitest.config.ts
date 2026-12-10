@@ -19,7 +19,7 @@ const relatorio = 'reports/teste';
 export default defineConfig({
   test: {
     environment: 'node',
-    include: completo ? ['test/**/*.test.ts'] : ['test/auth.test.ts', 'test/unit/**/*.test.ts'],
+    include: completo ? ['test/**/*.test.ts'] : ['test/*.test.ts', 'test/unit/**/*.test.ts'],
     reporters: completo
       ? ['verbose', ['html', { outputDir: relatorio, singleFile: true }], 'json']
       : ['verbose'],
