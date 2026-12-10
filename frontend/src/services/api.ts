@@ -81,6 +81,12 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
+/**
+ * Evento avisado na janela quando a API responde 401 (sessão expirada ou ausente).
+ * O painel escuta esse evento e manda a pessoa para o login.
+ */
+export const SESSAO_EXPIRADA_EVENT = 'observasrs:sessao-expirada';
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response;
 
@@ -107,6 +113,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const body = await parseBody(response);
 
   if (!response.ok) {
+    if (response.status === 401) {
+      window.dispatchEvent(new Event(SESSAO_EXPIRADA_EVENT));
+    }
     throw new ApiRequestError(response.status, isApiError(body) ? body : undefined);
   }
 

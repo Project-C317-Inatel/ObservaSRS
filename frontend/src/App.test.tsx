@@ -55,6 +55,10 @@ vi.mock('./features/admin/AccessRequestsPage', () => ({
   AccessRequestsPage: () => <p>Solicitações mockadas</p>,
 }));
 
+vi.mock('./features/admin/AdminCollectionsPage', () => ({
+  AdminCollectionsPage: () => <p>Coletas mockadas</p>,
+}));
+
 vi.mock('./features/admin/AdminHomePage', () => ({
   AdminHomePage: () => <p>Painel administrativo mockado</p>,
 }));
@@ -143,6 +147,13 @@ describe('App', () => {
     renderApp('/admin');
 
     expect(screen.getByText('Painel administrativo mockado')).toBeInTheDocument();
+  });
+
+  it('libera /admin/coletas para ADMIN', () => {
+    sessao.papel = 'ADMIN';
+    renderApp('/admin/coletas');
+
+    expect(screen.getByText('Coletas mockadas')).toBeInTheDocument();
   });
 
   it('redireciona ADMIN para a página inicial ao abrir /admin/solicitacoes', () => {

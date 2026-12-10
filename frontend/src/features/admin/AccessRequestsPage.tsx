@@ -87,10 +87,12 @@ export function AccessRequestsPage() {
       else await alterarAcessoConta(pending.request.id, pending.action === 'reactivate');
       await loadRequests();
     } catch (requestError: unknown) {
-      setError(getErrorMessage(requestError));
+      // 409: a solicitação já foi avaliada por outra pessoa. Recarrega ANTES de mostrar o
+      // erro, porque o loadRequests limpa o erro ao começar.
       if (requestError instanceof ApiRequestError && requestError.status === 409) {
         await loadRequests();
       }
+      setError(getErrorMessage(requestError));
     } finally {
       setBusy(false);
       setPending(null);
