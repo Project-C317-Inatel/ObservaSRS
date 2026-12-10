@@ -24,6 +24,13 @@ export interface EntityAction<T> {
   run: () => Promise<T>;
 }
 
+interface PendingAction {
+  label: string;
+  message: string;
+  confirmLabel?: string;
+  run: () => Promise<void>;
+}
+
 export function EntityManager<T extends { id: string }>({
   title,
   description,
@@ -36,6 +43,8 @@ export function EntityManager<T extends { id: string }>({
   allowCreate = true,
   canEdit = () => true,
   publicLink,
+  remove,
+  removalMessage,
 }: {
   title: string;
   description: string;
@@ -48,6 +57,8 @@ export function EntityManager<T extends { id: string }>({
   allowCreate?: boolean;
   canEdit?: (item: T) => boolean;
   publicLink?: ReactNode;
+  remove?: (item: T) => Promise<void>;
+  removalMessage?: (item: T) => string;
 }) {
   const [items, setItems] = useState<T[]>([]);
   const [selected, setSelected] = useState<T | null>(null);
@@ -58,7 +69,7 @@ export function EntityManager<T extends { id: string }>({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [search, setSearch] = useState('');
-  const [pending, setPending] = useState<EntityAction<T> | null>(null);
+  const [pending, setPending] = useState<PendingAction | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const editor = useRef<HTMLElement>(null);
   const loadVersion = useRef(0);
@@ -136,6 +147,28 @@ export function EntityManager<T extends { id: string }>({
     const data = new FormData(event.currentTarget);
     void execute(() => save(data, selected), 'Dados salvos com sucesso.');
   }
+  async function deleteItem(item: T) {
+    if (!remove || lock.current) return;
+    lock.current = true;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await remove(item);
+      setItems((current) => current.filter((entry) => entry.id !== item.id));
+      if (selected?.id === item.id) {
+        setSelected(null);
+        setVersion((value) => value + 1);
+      }
+      setNotice('Cadastro excluído com sucesso.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível excluir o cadastro.');
+    } finally {
+      lock.current = false;
+      setBusy(false);
+      setPending(null);
+    }
+  }
   const disabled = busy || loading || pending !== null;
   const tableColumns: DataTableColumn<T>[] = [
     ...columns,
@@ -152,11 +185,34 @@ export function EntityManager<T extends { id: string }>({
               key={action.label}
               variant="secondary"
               disabled={disabled || action.disabled}
-              onClick={() => setPending(action)}
+              onClick={() =>
+                setPending({
+                  ...action,
+                  run: () => execute(action.run, 'Operação concluída com sucesso.'),
+                })
+              }
             >
               {action.label}
             </Button>
           ))}
+          {remove && (
+            <Button
+              variant="secondary"
+              disabled={disabled}
+              onClick={() =>
+                setPending({
+                  label: 'Excluir cadastro',
+                  confirmLabel: 'Excluir',
+                  message:
+                    removalMessage?.(item) ??
+                    'Excluir definitivamente este cadastro? Esta ação não pode ser desfeita.',
+                  run: () => deleteItem(item),
+                })
+              }
+            >
+              Excluir
+            </Button>
+          )}
         </div>
       ),
     },
@@ -213,6 +269,7 @@ export function EntityManager<T extends { id: string }>({
           getRowKey={(item) => item.id}
           loading={loading}
           emptyMessage="Nenhum cadastro encontrado."
+          maxVisibleRows={3}
         />
       )}
       <section
@@ -314,10 +371,10 @@ export function EntityManager<T extends { id: string }>({
         title={pending?.label ?? ''}
         message={pending?.message ?? ''}
         busy={busy}
-        confirmLabel="Confirmar"
+        confirmLabel={pending?.confirmLabel ?? 'Confirmar'}
         onCancel={() => setPending(null)}
         onConfirm={() => {
-          if (pending) void execute(pending.run, 'Operação concluída com sucesso.');
+          if (pending) void pending.run();
         }}
       />
     </section>

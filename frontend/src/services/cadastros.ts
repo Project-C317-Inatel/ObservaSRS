@@ -20,6 +20,16 @@ export async function listarIndicadoresAdmin() {
 export async function listarFontesAdmin() {
   return (await api.get<{ fontes: DataSource[] }>('/admin/fontes-dados')).fontes;
 }
+
+export function excluirSetor(id: string): Promise<void> {
+  return api.delete<void>(`/admin/setores/${id}`);
+}
+export function excluirIndicador(id: string): Promise<void> {
+  return api.delete<void>(`/admin/indicadores/${id}`);
+}
+export function excluirFonte(id: string): Promise<void> {
+  return api.delete<void>(`/admin/fontes-dados/${id}`);
+}
 function changes<T extends object>(data: T, item: object): Partial<T> {
   return Object.fromEntries(
     Object.entries(data).filter(([key, value]) => value !== (item as Record<string, unknown>)[key]),

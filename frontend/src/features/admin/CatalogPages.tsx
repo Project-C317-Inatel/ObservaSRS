@@ -9,12 +9,16 @@ import {
   salvarFonte,
   listarEstabelecimentos,
   salvarEstabelecimento,
+  excluirSetor,
+  excluirIndicador,
+  excluirFonte,
 } from '../../services/cadastros';
 import {
   listarRegistrosAdmin,
   criarRegistroIndicador,
   atualizarRegistroIndicador,
   alterarPublicacaoRegistro,
+  excluirRegistroIndicador,
 } from '../../services/registros';
 import { EntityManager, type EditorField } from './shared/EntityManager';
 import { text, checked } from './shared/form-values';
@@ -38,6 +42,10 @@ export function AdminSectorsPage() {
       title="Setores"
       description="Organize os indicadores por área. Desativar um setor oculta seus indicadores e registros da consulta pública."
       load={listarSetoresAdmin}
+      remove={(item) => excluirSetor(item.id)}
+      removalMessage={(item) =>
+        `Excluir definitivamente o setor “${item.nome}”? A exclusão só é permitida sem indicadores vinculados. Esta ação não pode ser desfeita.`
+      }
       save={(data, item) =>
         salvarSetor(
           {
@@ -92,6 +100,10 @@ export function AdminIndicatorsPage() {
       title="Indicadores"
       description="Defina o nome, a unidade e o setor do indicador. Os valores são cadastrados em Registros de indicadores."
       load={load}
+      remove={(item) => excluirIndicador(item.id)}
+      removalMessage={(item) =>
+        `Excluir definitivamente o indicador “${item.nome}”? A exclusão só é permitida sem registros vinculados. Esta ação não pode ser desfeita.`
+      }
       save={(data, item) =>
         salvarIndicador(
           {
@@ -162,6 +174,10 @@ export function AdminSourcesPage() {
       title="Fontes de dados"
       description="Identifique de onde vêm os valores publicados, como pesquisas, levantamentos ou órgãos oficiais."
       load={listarFontesAdmin}
+      remove={(item) => excluirFonte(item.id)}
+      removalMessage={(item) =>
+        `Excluir definitivamente a fonte “${item.nome}”? A exclusão só é permitida sem registros vinculados. Esta ação não pode ser desfeita.`
+      }
       save={(data, item) =>
         salvarFonte(
           {
@@ -333,6 +349,10 @@ export function AdminRecordsPage() {
       title="Registros de indicadores"
       description="Cadastre os valores como rascunho e publique após conferir. Os gráficos públicos usam somente registros publicados de indicadores e setores ativos."
       load={load}
+      remove={(item) => excluirRegistroIndicador(item.id)}
+      removalMessage={(item) =>
+        `Excluir definitivamente o registro de ${item.periodo}, com valor ${Number(item.valor).toLocaleString('pt-BR')}? ${item.publicado ? 'Ele também será retirado dos gráficos e destaques públicos. ' : ''}Esta ação não pode ser desfeita.`
+      }
       save={async (data, item) => {
         const payload = {
           indicadorId: text(data, 'indicadorId'),
