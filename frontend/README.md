@@ -188,3 +188,32 @@ Veja [configuração e exemplos](../docs/chat-navegacao.md).
 
 Erros `401`, `403`, `404`, `409`, respostas `5xx` e falhas de rede recebem mensagens adequadas
 para a interface. Os componentes devem chamar esses serviços, em vez de usar `fetch` diretamente.
+
+## Testes E2E e pipeline
+
+O job `teste_e2e` prepara um PostgreSQL separado, aplica migrations e seed de testes,
+inicia backend e frontend pelo Playwright e executa os cenários em Chromium. No CI,
+os testes usam um worker para evitar concorrência sobre as mesmas contas e limites de login.
+O banco precisa ficar saudável antes da preparação; relatórios e logs de falhas são
+publicados como artefatos, e o ambiente Docker de testes é encerrado ao final.
+
+Para reproduzir a partir da raiz do repositório no PowerShell, com Docker em execução
+e as dependências de `backend/` e `frontend/` instaladas:
+
+```powershell
+npm ci
+npx playwright install chromium
+$env:E2E_DATABASE_URL = 'postgresql://postgres:postgres@127.0.0.1:5434/observasrs_e2e'
+$env:CI = 'true'
+docker compose -f docker-compose.e2e.yml up -d --wait --wait-timeout 60 postgres-e2e
+npm --prefix backend run db:e2e:setup
+npm run e2e
+docker compose -f docker-compose.e2e.yml down -v
+```
+
+Reserve as portas 3333 e 5173 para os servidores de teste. `E2E_DATABASE_URL` é usada
+tanto na preparação quanto na API iniciada pelo Playwright; a `DATABASE_URL` do ambiente
+normal não é usada nesse fluxo. O comando final remove os dados do ambiente Docker E2E.
+O comando `db:e2e:setup` usa a configuração Prisma E2E na geração do cliente, nas migrations
+e no seed; a pipeline não precisa de um `.env` local nem da conexão do banco normal.
+O relatório pode ser aberto com `npm run e2e:report`.

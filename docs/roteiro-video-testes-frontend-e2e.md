@@ -67,12 +67,9 @@ Exemplo de código para mostrar:
 it("deve exibir erros ao submeter formulário vazio", async () => {
   render(<ColetaAutonomaForm onSubmit={vi.fn()} />);
 
-  await userEvent.click(
-    screen.getByRole("button", { name: /enviar/i }),
-  );
+  await userEvent.click(screen.getByRole("button", { name: /enviar/i }));
 
-  expect(screen.getByText(/campo obrigatório/i))
-    .toBeInTheDocument();
+  expect(screen.getByText(/campo obrigatório/i)).toBeInTheDocument();
 });
 ```
 
@@ -91,13 +88,13 @@ Destacar:
 
 ```text
 VITE_USE_MOCKS=false
-DATABASE_URL=...:5434/observasrs_e2e
+E2E_DATABASE_URL=...:5434/observasrs_e2e
 ```
 
 Comandos, caso seja necessário demonstrar a preparação:
 
 ```bash
-docker compose -f docker-compose.e2e.yml up -d
+docker compose -f docker-compose.e2e.yml up -d --wait --wait-timeout 60 postgres-e2e
 cd backend
 npm run db:e2e:setup
 cd ..
@@ -106,4 +103,7 @@ npm run e2e
 
 ## Observação importante
 
-Atualmente existem testes de frontend implementados e **183 casos automatizados no total**, sendo 178 no frontend e 5 no backend. Os testes E2E ainda não possuem casos executáveis; a infraestrutura está em implementação. Durante a gravação, explicar essa situação com transparência e não afirmar que os cenários E2E já foram concluídos.
+A suíte E2E possui 17 cenários executáveis em quatro arquivos: autenticação e autorização,
+coleta, navegação pública e download de PDF. O job `teste_e2e` prepara o banco separado e
+executa esses cenários com Playwright. Durante a gravação, mostre o resultado da execução
+atual e diferencie os testes E2E dos testes de componentes e serviços do frontend.
