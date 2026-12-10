@@ -586,6 +586,23 @@ export const openApiDocument: JsonObject = {
       },
     },
     '/admin/fontes-dados/{id}': {
+      delete: {
+        tags: ['Fontes de dados'],
+        summary: 'Excluir uma fonte de dados sem registros vinculados',
+        description:
+          'Exige ADMIN ou SUPER_ADMIN aprovado e ativo. Exclusao definitiva, sem cascata. Uma fonte com registros vinculados recebe 409 e permanece salva.',
+        operationId: 'excluirFonteDado',
+        security: [{ cookieAuth: [] }],
+        parameters: [{ $ref: '#/components/parameters/FonteDadoId' }],
+        responses: {
+          204: { description: 'Fonte excluida. Sem corpo de resposta.' },
+          400: errorResponse,
+          401: errorResponse,
+          403: errorResponse,
+          404: errorResponse,
+          409: errorResponse,
+        },
+      },
       patch: {
         tags: ['Fontes de dados'],
         summary: 'Editar uma fonte de dados',
@@ -741,6 +758,22 @@ export const openApiDocument: JsonObject = {
       },
     },
     '/admin/registros-indicadores/{id}': {
+      delete: {
+        tags: ['Registros de indicadores'],
+        summary: 'Excluir definitivamente um registro de indicador',
+        description:
+          'Exige ADMIN ou SUPER_ADMIN aprovado e ativo. Remove somente o registro informado, inclusive se estiver publicado. O valor deixa de aparecer nas consultas publicas; indicador, fonte e setor sao preservados. Para apenas ocultar e manter o historico, use a despublicacao.',
+        operationId: 'excluirRegistroIndicador',
+        security: [{ cookieAuth: [] }],
+        parameters: [{ $ref: '#/components/parameters/RegistroIndicadorId' }],
+        responses: {
+          204: { description: 'Registro excluido. Sem corpo de resposta.' },
+          400: errorResponse,
+          401: errorResponse,
+          403: errorResponse,
+          404: errorResponse,
+        },
+      },
       patch: {
         tags: ['Registros de indicadores'],
         summary: 'Editar um registro de indicador',
@@ -895,6 +928,23 @@ export const openApiDocument: JsonObject = {
       },
     },
     '/admin/setores/{id}': {
+      delete: {
+        tags: ['Setores'],
+        summary: 'Excluir um setor sem indicadores vinculados',
+        description:
+          'Exige ADMIN ou SUPER_ADMIN aprovado e ativo. Exclusao definitiva, sem cascata. Um setor com indicadores vinculados, mesmo inativos, recebe 409 e permanece salvo. Desative o setor para apenas ocultar seus dados publicos e preservar o historico.',
+        operationId: 'excluirSetor',
+        security: [{ cookieAuth: [] }],
+        parameters: [{ $ref: '#/components/parameters/SetorId' }],
+        responses: {
+          204: { description: 'Setor excluido. Sem corpo de resposta.' },
+          400: errorResponse,
+          401: errorResponse,
+          403: errorResponse,
+          404: errorResponse,
+          409: errorResponse,
+        },
+      },
       patch: {
         tags: ['Setores'],
         summary: 'Editar, ativar ou desativar um setor',
@@ -1022,6 +1072,23 @@ export const openApiDocument: JsonObject = {
       },
     },
     '/admin/indicadores/{id}': {
+      delete: {
+        tags: ['Indicadores'],
+        summary: 'Excluir um indicador sem registros vinculados',
+        description:
+          'Exige ADMIN ou SUPER_ADMIN aprovado e ativo. Exclusao definitiva, sem cascata. Um indicador com registros, publicados ou em rascunho, recebe 409 e permanece salvo. Desative o indicador para apenas ocultar seus dados publicos e preservar o historico.',
+        operationId: 'excluirIndicador',
+        security: [{ cookieAuth: [] }],
+        parameters: [{ $ref: '#/components/parameters/IndicadorId' }],
+        responses: {
+          204: { description: 'Indicador excluido. Sem corpo de resposta.' },
+          400: errorResponse,
+          401: errorResponse,
+          403: errorResponse,
+          404: errorResponse,
+          409: errorResponse,
+        },
+      },
       patch: {
         tags: ['Indicadores'],
         summary: 'Editar, ativar ou desativar um indicador',

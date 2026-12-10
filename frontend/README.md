@@ -97,6 +97,14 @@ O painel inclui setores, indicadores, fontes, registros, estabelecimentos, colet
 relatórios. As solicitações e a gestão das contas aprovadas são exclusivas do super administrador.
 O formulário de solicitação de conta fica disponível pelo link no login.
 
+As listas acima dos formulários de cadastro mostram até três linhas por vez, com rolagem
+e cabeçalho fixo quando houver mais itens. A busca considera a lista completa.
+Setores, indicadores, fontes e registros possuem **Excluir**, com confirmação de remoção
+definitiva. Setores com indicadores e indicadores ou fontes com registros não podem ser
+excluídos; a API explica o vínculo que precisa ser removido ou transferido. Não há exclusão
+em cascata. Excluir um registro publicado também retira seu valor dos gráficos e destaques.
+Para manter o histórico, use a desativação de setores/indicadores ou a despublicação do registro.
+
 Com a sessão ativa, o cabeçalho público mostra a conta. No menu da conta aparecem nome,
 e-mail, perfil, **Painel administrativo** e **Sair**. Em telas pequenas, o botão com a inicial
 fica ao lado de **Menu**. **Voltar ao site** no painel mantém o login; somente **Sair** encerra

@@ -31,6 +31,14 @@ na aba Network e os registros no banco; a aparencia da tela sozinha nao comprova
 
 ## Rotas e formatos utilizados
 
+As rotas administrativas de setores, indicadores, fontes e registros também aceitam
+`DELETE /admin/{recurso}/{id}`, com ADMIN ou SUPER_ADMIN aprovado e ativo. Os recursos são
+`setores`, `indicadores`, `fontes-dados` e `registros-indicadores`. A resposta de sucesso é
+`204`, sem JSON; `404` indica um ID inexistente e `409` indica um cadastro ainda vinculado.
+A exclusão não remove filhos automaticamente: primeiro é necessário remover ou transferir
+os vínculos. Um registro pode ser excluído individualmente, inclusive se publicado;
+despublicar continua sendo a alternativa para ocultar o valor sem apagar o histórico.
+
 | Servico                 | Contrato                                                                                       |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | Setores e indicadores   | `GET /setores` e `GET /indicadores?setorId=UUID`                                               |
