@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DataTable, type DataTableColumn, type DataTableProps } from './DataTable';
 
@@ -20,7 +20,7 @@ const columns: DataTableColumn<Hotel>[] = [
 ];
 
 function renderTable(props: Partial<DataTableProps<Hotel>> = {}) {
-  render(
+  return render(
     <DataTable
       caption="Hotéis cadastrados"
       columns={columns}
@@ -32,6 +32,33 @@ function renderTable(props: Partial<DataTableProps<Hotel>> = {}) {
 }
 
 describe('DataTable', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('limita a altura às três primeiras linhas reais e recalcula quando elas mudam de altura', () => {
+    const heights = [70, 70, 70, 70];
+    vi.spyOn(HTMLTableElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 20, 800, 320),
+    );
+    vi.spyOn(HTMLTableRowElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLTableRowElement,
+    ) {
+      const index = this.sectionRowIndex;
+      const top = 60 + heights.slice(0, index).reduce((total, height) => total + height, 0);
+      return new DOMRect(0, top, 800, heights[index] ?? 70);
+    });
+    const rows = Array.from({ length: 4 }, (_, index) => ({
+      id: String(index),
+      nome: `Hotel ${index}`,
+      leitos: 10,
+    }));
+    renderTable({ rows, maxVisibleRows: 3 });
+    const region = screen.getByRole('region', { name: 'Hotéis cadastrados: lista com rolagem' });
+    expect(region).toHaveStyle({ maxHeight: '250px' });
+    expect(within(region).getAllByRole('row')).toHaveLength(5);
+    heights[1] = 110;
+    window.dispatchEvent(new Event('resize'));
+    expect(region).toHaveStyle({ maxHeight: '290px' });
+  });
   it('mostra os cabeçalhos e uma linha por item', () => {
     renderTable();
 
