@@ -81,7 +81,16 @@ test.describe("autenticação e autorização", () => {
       page.getByRole("heading", { name: "Solicitações de acesso" }),
     ).toBeVisible();
 
+    // Desde a #40 o "Sair" fica no menu da conta, no cabeçalho do site.
+    await page.getByRole("link", { name: "Voltar ao site" }).click();
+    await page.getByRole("button", { name: /^Conta de / }).click();
     await page.getByRole("button", { name: "Sair" }).click();
+    await expect(
+      page.getByRole("link", { name: "Login SMCELT" }),
+    ).toBeVisible();
+
+    // Sem sessão, o painel volta a mandar para o login.
+    await page.goto("/admin");
     await expect(page).toHaveURL(/\/login$/);
   });
 

@@ -56,7 +56,10 @@ test.describe("navegação pública", () => {
       exact: true,
     });
     await sectorFilter.selectOption({ label: "E2E Turismo" });
-    await expect(sectorFilter).toHaveValue("E2E Turismo");
+    // O valor do <select> é o id do setor; o nome aparece na opção escolhida.
+    await expect(sectorFilter.locator("option:checked")).toHaveText(
+      "E2E Turismo",
+    );
     await page.getByRole("button", { name: "Limpar filtros" }).click();
     await expect(sectorFilter).toHaveValue("");
 
