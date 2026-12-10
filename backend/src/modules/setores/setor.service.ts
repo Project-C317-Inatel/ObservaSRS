@@ -57,3 +57,23 @@ export async function buscarSetor(id: string) {
 
   return setor;
 }
+
+export async function excluirSetor(id: string): Promise<void> {
+  try {
+    await prisma.setor.delete({ where: { id } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === 'P2025') {
+        throw new AppError(404, 'sector_not_found', 'Setor nao encontrado.');
+      }
+      if (error.code === 'P2003') {
+        throw new AppError(
+          409,
+          'sector_in_use',
+          'Este setor possui indicadores vinculados. Remova ou transfira os indicadores antes de excluir, ou desative o setor para preservar o historico.',
+        );
+      }
+    }
+    throw error;
+  }
+}

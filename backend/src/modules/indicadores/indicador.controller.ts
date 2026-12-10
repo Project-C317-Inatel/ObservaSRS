@@ -10,6 +10,7 @@ import {
   buscarIndicador,
   cadastrarIndicador,
   editarIndicador,
+  excluirIndicador,
   listarIndicadores,
 } from './indicador.service.js';
 
@@ -40,4 +41,10 @@ export const consultar: RequestHandler = async (request, response) => {
   const indicador = await buscarIndicador(id);
 
   response.status(200).json({ indicador });
+};
+
+export const excluir: RequestHandler = async (request, response) => {
+  const { id } = indicadorIdSchema.parse(request.params);
+  await excluirIndicador(id);
+  response.status(204).send();
 };

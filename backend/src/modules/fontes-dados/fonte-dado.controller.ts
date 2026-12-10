@@ -10,6 +10,7 @@ import {
   buscarFonteDado,
   cadastrarFonteDado,
   editarFonteDado,
+  excluirFonteDado,
   listarFontesDados,
 } from './fonte-dado.service.js';
 
@@ -40,4 +41,10 @@ export const consultar: RequestHandler = async (request, response) => {
   const fonte = await buscarFonteDado(id);
 
   response.status(200).json({ fonte });
+};
+
+export const excluir: RequestHandler = async (request, response) => {
+  const { id } = fonteDadoIdSchema.parse(request.params);
+  await excluirFonteDado(id);
+  response.status(204).send();
 };
