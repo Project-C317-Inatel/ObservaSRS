@@ -8,7 +8,14 @@ import {
   rejeitarColeta,
   alterarPublicacaoColeta,
 } from '../../services/coleta';
-import type { ColetaAdminItem } from '../../types';
+import type { ColetaAdminItem, RequestStatus } from '../../types';
+import { formatarCnpjCadastur, formatarPeriodo } from './formatters';
+
+const statusLabels: Record<RequestStatus, string> = {
+  PENDENTE: 'Pendente',
+  APROVADO: 'Aprovada',
+  REJEITADO: 'Rejeitada',
+};
 
 export function AdminCollectionsPage() {
   return (
@@ -18,6 +25,23 @@ export function AdminCollectionsPage() {
       canEdit={(item) => item.status === 'PENDENTE'}
       description="Confira os envios, corrija os pendentes e aprove ou rejeite. Aprovar não publica automaticamente. Coletas já avaliadas ficam disponíveis para consulta; somente as aprovadas de estabelecimentos ativos podem ser publicadas."
       load={listarTodasColetas}
+      filters={[
+        {
+          name: 'status',
+          label: 'Avaliação',
+          options: Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
+          matches: (item, value) => item.status === value,
+        },
+        {
+          name: 'publicacao',
+          label: 'Publicação',
+          options: [
+            { value: 'sim', label: 'Publicadas' },
+            { value: 'nao', label: 'Não publicadas' },
+          ],
+          matches: (item, value) => item.publicado === (value === 'sim'),
+        },
+      ]}
       save={async (data, item) => {
         if (!item) throw new Error('Selecione uma coleta.');
         return (
@@ -47,9 +71,9 @@ export function AdminCollectionsPage() {
       ]}
       columns={[
         { id: 'nome', header: 'Estabelecimento', render: (item) => item.nomeEstabelecimento },
-        { id: 'periodo', header: 'Mês', render: (item) => item.periodoReferencia },
+        { id: 'periodo', header: 'Mês', render: (item) => formatarPeriodo(item.periodoReferencia) },
         { id: 'leitos', header: 'Leitos ocupados', render: (item) => item.leitosOcupados },
-        { id: 'status', header: 'Avaliação', render: (item) => item.status },
+        { id: 'status', header: 'Avaliação', render: (item) => statusLabels[item.status] },
         {
           id: 'publicacao',
           header: 'Publicação',
@@ -61,17 +85,17 @@ export function AdminCollectionsPage() {
           <div>
             <dt className="font-semibold">Estabelecimento</dt>
             <dd>
-              {item.nomeEstabelecimento} · {item.cnpjCadastur}
+              {item.nomeEstabelecimento} · {formatarCnpjCadastur(item.cnpjCadastur)}
             </dd>
           </div>
           <div>
             <dt className="font-semibold">Mês de referência</dt>
-            <dd>{item.periodoReferencia}</dd>
+            <dd>{formatarPeriodo(item.periodoReferencia)}</dd>
           </div>
           <div>
             <dt className="font-semibold">Avaliação</dt>
             <dd>
-              {item.status} ·{' '}
+              {statusLabels[item.status]} ·{' '}
               {item.estabelecimento.ativo ? 'Estabelecimento ativo' : 'Estabelecimento inativo'}
             </dd>
           </div>

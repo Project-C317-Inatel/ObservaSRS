@@ -91,7 +91,7 @@ describe('AdminLayout', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Você não tem permissão');
   });
 
-    it('manda para o login quando alguma tela do painel recebe 401', () => {
+  it('manda para o login quando alguma tela do painel recebe 401', () => {
     renderLayout();
     expect(screen.getByText('Conteúdo do início')).toBeVisible();
 

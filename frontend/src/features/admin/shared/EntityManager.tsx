@@ -24,6 +24,14 @@ export interface EntityAction<T> {
   run: () => Promise<T>;
 }
 
+/** Filtro de lista (um <select>) mostrado ao lado da busca. "" quer dizer "Todos". */
+export interface EntityFilter<T> {
+  name: string;
+  label: string;
+  options: { value: string; label: string }[];
+  matches: (item: T, value: string) => boolean;
+}
+
 interface PendingAction {
   label: string;
   message: string;
@@ -45,6 +53,7 @@ export function EntityManager<T extends { id: string }>({
   publicLink,
   remove,
   removalMessage,
+  filters = [],
 }: {
   title: string;
   description: string;
@@ -59,6 +68,7 @@ export function EntityManager<T extends { id: string }>({
   publicLink?: ReactNode;
   remove?: (item: T) => Promise<void>;
   removalMessage?: (item: T) => string;
+  filters?: EntityFilter<T>[];
 }) {
   const [items, setItems] = useState<T[]>([]);
   const [selected, setSelected] = useState<T | null>(null);
@@ -69,6 +79,7 @@ export function EntityManager<T extends { id: string }>({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<PendingAction | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const editor = useRef<HTMLElement>(null);
@@ -219,7 +230,12 @@ export function EntityManager<T extends { id: string }>({
   ];
   const needle = search.trim().toLocaleLowerCase('pt-BR');
   const visible = items.filter(
-    (item) => !needle || JSON.stringify(item).toLocaleLowerCase('pt-BR').includes(needle),
+    (item) =>
+      (!needle || JSON.stringify(item).toLocaleLowerCase('pt-BR').includes(needle)) &&
+      filters.every((filter) => {
+        const value = filterValues[filter.name] ?? '';
+        return value === '' || filter.matches(item, value);
+      }),
   );
   return (
     <section className="space-y-6">
@@ -252,15 +268,37 @@ export function EntityManager<T extends { id: string }>({
           {notice}
         </p>
       )}
-      <label className="block text-sm font-medium">
-        Buscar nos cadastros
-        <input
-          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 sm:max-w-md"
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      </label>
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+        <label className="block text-sm font-medium sm:w-full sm:max-w-md">
+          Buscar nos cadastros
+          <input
+            className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        {filters.map((filter) => (
+          <label key={filter.name} className="block text-sm font-medium">
+            {filter.label}
+            <select
+              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 sm:w-48"
+              value={filterValues[filter.name] ?? ''}
+              onChange={(event) =>
+                setFilterValues((current) => ({ ...current, [filter.name]: event.target.value }))
+              }
+            >
+              <option value="">Todos</option>
+              {filter.options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
       {!loadFailed && (
         <DataTable
           caption={title}

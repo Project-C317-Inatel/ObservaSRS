@@ -241,7 +241,7 @@ describe('api client', () => {
     });
   });
 
-    it('avisa que a sessão expirou quando a API responde 401', async () => {
+  it('avisa que a sessão expirou quando a API responde 401', async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: false,
       status: 401,
